@@ -714,7 +714,14 @@
     "templateShopFoundation": "Products · orders · payments",
     "templateShopDescription": "A storefront with products, inventory, orders and admin screens.",
     "templateAll": "All templates",
-    "templateChoose": "Choose a template"
+    "templateChoose": "Choose a template",
+    "gallery112": "Things appear, leave and move into place without an animation library.",
+    "gallery113": "Presence",
+    "gallery114": "Enter, exit and layout transitions for your own lists, grids and conditional content. Springs are computed up front and played by the browser.",
+    "polish126": "Direction",
+    "polish127": "Tags",
+    "polish128": "Panel",
+    "dynamic167": "Motion and transitions"
   },
   "Locale": {
     "switch": "Switch to Korean"
@@ -874,6 +881,13 @@
     "example151": "Repeat one row shape for a loading list.",
     "example152": "Composable links you lay out yourself. Here the current page is kept in React.useState.",
     "example153": "Static markup for server-rendered lists: point each href at its page. isActive marks the current one.",
-    "example154": "Only previous and next, with the position in between. Good for feeds and mobile."
+    "example154": "Only previous and next, with the position in between. Good for feeds and mobile.",
+    "example155": "Rows open when added and close when removed. The collapse preset animates the row's own height, so the rows below and the card around them follow.",
+    "example156": "With layout, the rest of the grid moves into the place of a removed card while it shrinks away. Shuffle reorders the same cards; nothing enters or leaves.",
+    "example157": "Nothing is added or removed: the container switches between a column and a row, and Presence notices the class change and moves the children.",
+    "example158": "layout=\"size\" also scales children from their old size. Use it for boxes without text; text stretches while it plays.",
+    "example159": "A wrapping row of chips. Removing one pulls the others along the line and up from the next one.",
+    "example160": "A toast stack built from plain elements: a new notice rises in at the bottom, a dismissed one fades out in place, and the stack closes up.",
+    "example161": "A single conditional child: an inline confirmation that scales in over a scrim and plays its exit after React has removed it. in and out take any transition."
   }
 }

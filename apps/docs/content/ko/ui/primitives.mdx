@@ -44,4 +44,6 @@ export function Example() {
 
 오버레이 구성 요소(`Dialog`, `BottomSheet`, `Popover`, `DropdownMenu`, `Select`의 콘텐츠와 오버레이)는 애니메이션 라이브러리 없이 등장과 퇴장을 애니메이션할 수 있습니다. `asChild`로 요소를 넣고 `usePresenceAnimation({ hidden, visible, enter, exit })`를 적용하세요. 첫 열기부터 브라우저 Web Animations API로 키프레임을 실행하고, 퇴장이 끝날 때까지 마운트를 유지하며, 닫는 중간에 다시 열면 현재 위치에서 되돌아갑니다. 모션 감소 설정에서는 불투명도만 바뀝니다.
 
+직접 만든 목록, 그리드, 조건부 콘텐츠에는 `Presence`가 같은 엔진으로 등장·퇴장·레이아웃 트랜지션을 재생합니다. [모션과 트랜지션](/ui/docs/motion)을 참고하세요.
+
 바로 수정할 수 있는 스타일이 필요하면 [CLI 설치 흐름](/ui/docs/installation)을 사용하세요. [컴포넌트 예제](/ui/components)에서 스타일 계층을 볼 수 있습니다.

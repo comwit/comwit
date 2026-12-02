@@ -23,6 +23,7 @@ const guides = [
   { href: '/ui/icons', label: 'Icons' },
   { href: '/ui/theming', label: 'Tokens and theming' },
   { href: '/ui/docs/primitives', label: 'Headless primitives' },
+  { href: '/ui/docs/motion', label: 'Motion and transitions' },
 ]
 
 /**

@@ -254,6 +254,19 @@ export const groups = [
     ],
   },
   {
+    id: 'motion',
+    title: 'Motion',
+    blurb: 'Things appear, leave and move into place without an animation library.',
+    items: [
+      {
+        name: 'presence',
+        title: 'Presence',
+        summary:
+          'Enter, exit and layout transitions for your own lists, grids and conditional content. Springs are computed up front and played by the browser.',
+      },
+    ],
+  },
+  {
     id: 'basics',
     title: 'Basics',
     blurb: 'The everyday parts, styled with the same tokens.',

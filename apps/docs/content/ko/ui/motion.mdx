@@ -1,0 +1,192 @@
+---
+title: 모션과 트랜지션
+---
+
+<a id="motion-and-transitions"></a>
+
+# 모션과 트랜지션
+
+`Presence`는 직접 만든 콘텐츠에 등장·퇴장·레이아웃 트랜지션을 더합니다. 목록에서 빠지는 행, 빈자리를 메우는 그리드, 방향이 바뀌는 flex 컨테이너, 사라지는 토스트나 인라인 패널에 사용합니다. 애니메이션 라이브러리는 필요하지 않습니다. 스프링 적분기가 모든 값을 미리 계산하고 브라우저의 Web Animations API가 재생합니다.
+
+`Dialog`, `Sheet`, `Popover` 같은 오버레이는 이미 같은 엔진으로 움직입니다. `Presence`는 그 밖에 직접 만드는 모든 것에 사용합니다.
+
+```bash
+npx comwit-ui@latest add presence
+```
+
+<a id="wrap-what-comes-and-goes"></a>
+
+## 나타나고 사라지는 것을 감싸기
+
+나타나고 사라지는 자식을 `Presence`로 감싸세요. 여느 목록처럼 자식마다 `key`를 줍니다.
+
+```tsx
+'use client'
+
+import { Presence } from '@/components/ui/presence'
+
+export function Tasks({ tasks }: { tasks: Task[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Presence preset="collapse">
+        {tasks.map((task) => (
+          <TaskRow key={task.id} task={task} />
+        ))}
+      </Presence>
+    </div>
+  )
+}
+```
+
+새로 나타난 자식은 `in` 트랜지션을 재생합니다. React가 제거한 자식은 `out` 트랜지션이 끝날 때까지 화면에 남습니다. 첫 렌더에 있던 자식은 `initial`을 주지 않으면 애니메이션하지 않습니다.
+
+`Presence`는 `display: contents` 래퍼를 렌더링합니다. 래퍼에는 박스가 없어서 부모의 flex나 grid가 그대로 자식을 배치합니다. `ul`이거나 `space-y-*`, `divide-*`, `:first-child`로 스타일링한 컨테이너라면 `asChild`로 직접 만든 요소에 얹으세요.
+
+```tsx
+<Presence asChild preset="pop" layout>
+  <ul className="relative grid grid-cols-3 gap-3">
+    {cards.map((card) => (
+      <li key={card.id}>{card.title}</li>
+    ))}
+  </ul>
+</Presence>
+```
+
+<a id="presets"></a>
+
+## 프리셋
+
+`preset`은 트랜지션 한 쌍의 이름입니다. 설치된 `presence.tsx`에 들어 있으며, `PRESETS`를 수정해 조정합니다.
+
+| 프리셋     | 용도                                                            |
+| ---------- | --------------------------------------------------------------- |
+| `fade`     | 불투명도만 바뀝니다. 기본값입니다.                              |
+| `pop`      | 카드, 칩, 타일. 살짝 튀며 커집니다.                             |
+| `rise`     | 토스트와 배너. 아래에서 제자리로 떠오릅니다.                    |
+| `blur`     | 같은 자리에서 교체되는 콘텐츠.                                  |
+| `collapse` | 목록의 행. 행 자체의 높이를 닫아서 아래 내용이 함께 따라옵니다. |
+| `none`     | 등장·퇴장 없음. `layout`과 함께 써서 이동만 애니메이션합니다.   |
+
+<a id="layout"></a>
+
+## 레이아웃
+
+`layout`을 주면 남아 있는 자식이 위치가 바뀔 때마다 스프링으로 새 자리에 이동합니다.
+
+```tsx
+<div className="relative grid grid-cols-3 gap-3">
+  <Presence preset="pop" layout>
+    {cards.map((card) => (
+      <Card key={card.id} card={card} />
+    ))}
+  </Presence>
+</div>
+```
+
+- **형제가 빠질 때.** 빠지는 자식은 즉시 흐름에서 벗어나고, 퇴장이 재생되는 동안 나머지가 그 자리로 이동합니다. 빠지는 자식이 컨테이너 안에 고정되도록 컨테이너에 `relative`를 주세요.
+- **순서가 바뀔 때.** 배열을 정렬하거나 섞으면 각 자식이 새 자리로 이동합니다.
+- **컨테이너가 바뀔 때.** `flex-col`을 `flex-row`로 바꾸거나 그리드 열 수를 바꿔 보세요. 추가되거나 제거되는 요소가 없어도 `Presence`가 클래스 변경을 감지해 자식을 이동시킵니다.
+
+```tsx
+<div className={vertical ? 'flex flex-col gap-3' : 'flex flex-row gap-3'}>
+  <Presence preset="none" layout>
+    {people.map((person) => (
+      <Avatar key={person.id} person={person} />
+    ))}
+  </Presence>
+</div>
+```
+
+`layout`은 자식을 이동시키고 크기는 바로 바뀌게 둡니다. `layout="size"`는 이전 크기에서부터 확대·축소도 합니다. 재생 중에는 글자와 모서리 반경이 늘어나므로 텍스트가 없는 상자에만 사용하세요.
+
+자식이 이동하는 도중에 레이아웃이 다시 바뀌면, 현재 위치와 속도에서 그대로 이어 갑니다. 튀는 일이 없습니다.
+
+일반 흐름의 목록에는 `layout` 대신 `collapse`를 사용하세요. `layout`은 형제를 transform으로 옮기고 컨테이너 자체의 높이는 바로 바뀝니다. `collapse`는 행의 높이를 닫으므로 컨테이너와 그 아래 내용이 함께 부드럽게 따라옵니다.
+
+<a id="your-own-transitions"></a>
+
+## 직접 만드는 트랜지션
+
+`in`과 `out`은 어떤 트랜지션이든 받으며 프리셋보다 우선합니다. `@comwit/ui/motion`의 함수로 만듭니다.
+
+```tsx
+import { fade, fly } from '@comwit/ui/motion'
+
+;<Presence
+  in={fly({ y: 12, scale: 0.94, spring: { duration: 0.3, bounce: 0.2 } })}
+  out={fade({ spring: { duration: 0.2 } })}
+>
+  {open && <Panel />}
+</Presence>
+```
+
+| 함수                            | 애니메이션 대상                                   |
+| ------------------------------- | ------------------------------------------------- |
+| `fade({ opacity })`             | 불투명도.                                         |
+| `fly({ x, y, scale, opacity })` | px 단위 오프셋. 시작 scale을 함께 줄 수 있습니다. |
+| `scale({ from, opacity })`      | 요소의 transform-origin을 기준으로 한 scale.      |
+| `blur({ amount, opacity })`     | px 단위 블러 반경.                                |
+| `collapse({ axis, opacity })`   | 요소 자체의 높이 또는 너비, padding, margin, gap. |
+
+모든 함수는 `spring`을 받습니다. `{ duration, bounce }`(체감 시간(초)과 0~1의 오버슈트) 또는 `{ stiffness, damping, mass }` 형태입니다.
+
+트랜지션은 `style` 함수를 가진 객체입니다. `style`은 0(없음)에서 1(있음)까지의 `t`를 받아 그 순간의 스타일을 돌려줍니다. `style(1)`은 요소의 평소 모습이어야 합니다.
+
+```tsx
+const flip = {
+  style: (t: number) => ({
+    opacity: Math.min(1, Math.max(0, t)),
+    transform: `perspective(600px) rotateX(${(1 - t) * 70}deg)`,
+  }),
+  spring: { duration: 0.4, bounce: 0.25 },
+}
+
+<Presence in={flip} out={flip}>…</Presence>
+```
+
+직접 만드는 트랜지션에서는 `transform`, `opacity`, `filter`를 사용하세요. 레이아웃 애니메이션은 별개의 `translate`와 `scale` 속성을 쓰므로 한 요소에서 둘이 함께 재생됩니다.
+
+<a id="props"></a>
+
+## Props
+
+| Prop             | 타입                            | 설명                                                              |
+| ---------------- | ------------------------------- | ----------------------------------------------------------------- |
+| `preset`         | `PRESETS`의 이름                | 기본값은 `fade`. 템플릿에만 있습니다.                             |
+| `in` / `out`     | 트랜지션 또는 `false`           | 프리셋보다 우선합니다. `false`는 한쪽을 끕니다.                   |
+| `layout`         | `true` 또는 `"size"`            | 위치가 바뀌는 자식을 애니메이션합니다. `"size"`는 scale도 합니다. |
+| `spring`         | 스프링                          | 레이아웃 스프링.                                                  |
+| `initial`        | boolean                         | 첫 렌더에서도 `in`을 재생합니다.                                  |
+| `asChild`        | boolean                         | 래퍼 대신 유일한 자식 요소를 호스트로 사용합니다.                 |
+| `reducedMotion`  | `"user"`, `"always"`, `"never"` | `"user"`(기본값)는 시스템 설정을 따르며 모든 모션을 생략합니다.   |
+| `onExitComplete` | `(element) => void`             | 제거된 자식의 퇴장이 끝나면 호출됩니다.                           |
+
+<a id="what-to-know"></a>
+
+## 알아 둘 점
+
+- `Presence`의 DOM 자식 하나가 애니메이션 단위 하나입니다. 자식에 ref나 전용 컴포넌트가 필요하지 않습니다.
+- 빠지는 자식은 React가 제거한 뒤 다시 넣은 같은 DOM 노드입니다. 컴포넌트는 이미 언마운트됐으므로 퇴장하는 동안 조작할 수 없습니다(inert). 퇴장이 끝나기 전에 같은 key가 돌아오면 `in`을 재생하는 새 요소입니다.
+- `Presence` 자체가 언마운트되면 자식은 퇴장을 재생하지 않고 함께 사라집니다.
+- `:last-child`, `* + *` 같은 선택자는 빠지는 자식도 셉니다. 간격에는 `gap`을 쓰는 편이 좋습니다.
+- 표의 행은 흐름에서 뺄 수 없으므로 `layout`에 맞지 않습니다.
+- 창 크기를 조절하는 동안에는 레이아웃을 애니메이션하지 않으며, 숨겨진(`display: none`) 트리 안에서는 아무것도 애니메이션하지 않습니다.
+
+<a id="without-react"></a>
+
+## React 없이
+
+`@comwit/ui/motion`은 엔진만 따로 담은 서브패스입니다. React도, 의존성도 없습니다.
+
+```ts
+import { createMotionGroup, fade, fly } from '@comwit/ui/motion'
+
+const group = createMotionGroup(list, { in: fly({ y: 12 }), out: fade(), layout: true })
+
+list.append(item) // springs in
+item.remove() // stays until `out` has played; the others move into its place
+
+group.destroy()
+```
+
+`animateSpring(element, { spring, from, to, velocity, frame })`은 요소 하나에 스프링 하나를 재생하고 `sample()`을 돌려줍니다. `sample()`로 현재 값과 속도를 읽으면 다음 애니메이션이 거기서부터 이어 갑니다.

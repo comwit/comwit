@@ -1,0 +1,176 @@
+---
+title: Motion and transitions
+---
+
+# Motion and transitions
+
+`Presence` adds enter, exit and layout transitions to your own content: a row leaving a list, a grid closing the gap, a flex container switching direction, a toast or an inline panel going away. It needs no animation library. A spring integrator computes every value up front and the browser's Web Animations API plays it.
+
+Overlays such as `Dialog`, `Sheet` and `Popover` already animate on the same engine. `Presence` is for everything you build yourself.
+
+```bash
+npx comwit-ui@latest add presence
+```
+
+## Wrap what comes and goes
+
+Put `Presence` around the children that appear and disappear. Give each child a `key`, as in any list.
+
+```tsx
+'use client'
+
+import { Presence } from '@/components/ui/presence'
+
+export function Tasks({ tasks }: { tasks: Task[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Presence preset="collapse">
+        {tasks.map((task) => (
+          <TaskRow key={task.id} task={task} />
+        ))}
+      </Presence>
+    </div>
+  )
+}
+```
+
+A child that appears plays the `in` transition. A child React removes stays on screen until its `out` transition has played. Children that are there on the first render do not animate unless you pass `initial`.
+
+`Presence` renders a `display: contents` wrapper. It has no box, so the parent's flex or grid still lays the children out. Pass `asChild` to put it on your own element instead, for a `ul` or for a container styled with `space-y-*`, `divide-*` or `:first-child`:
+
+```tsx
+<Presence asChild preset="pop" layout>
+  <ul className="relative grid grid-cols-3 gap-3">
+    {cards.map((card) => (
+      <li key={card.id}>{card.title}</li>
+    ))}
+  </ul>
+</Presence>
+```
+
+## Presets
+
+`preset` names a pair of transitions. They live in the installed `presence.tsx`; edit `PRESETS` there to tune them.
+
+| Preset     | Use it for                                                                |
+| ---------- | ------------------------------------------------------------------------- |
+| `fade`     | Opacity only. The default.                                                |
+| `pop`      | Cards, chips and tiles. Grows in with a light bounce.                     |
+| `rise`     | Toasts and banners. Rises into place.                                     |
+| `blur`     | Content swapped in place.                                                 |
+| `collapse` | Rows in a list. Closes the row's own height, so everything below follows. |
+| `none`     | No enter or exit. Use it with `layout` to animate movement only.          |
+
+## Layout
+
+Add `layout` and the children that remain spring to their new places whenever their position changes.
+
+```tsx
+<div className="relative grid grid-cols-3 gap-3">
+  <Presence preset="pop" layout>
+    {cards.map((card) => (
+      <Card key={card.id} card={card} />
+    ))}
+  </Presence>
+</div>
+```
+
+- **A sibling leaves.** The leaving child is taken out of the flow at once, and the others move into its place while it plays its exit. Give the container `relative` so the leaving child stays pinned inside it.
+- **The order changes.** Sort or shuffle the array and each child travels to its new slot.
+- **The container changes.** Switch `flex-col` to `flex-row`, or change the number of grid columns. Nothing is added or removed; `Presence` notices the class change and moves the children.
+
+```tsx
+<div className={vertical ? 'flex flex-col gap-3' : 'flex flex-row gap-3'}>
+  <Presence preset="none" layout>
+    {people.map((person) => (
+      <Avatar key={person.id} person={person} />
+    ))}
+  </Presence>
+</div>
+```
+
+`layout` moves children and lets their size change at once. `layout="size"` also scales them from their old size. Scaling stretches text and corner radius while it plays, so keep it for boxes without text.
+
+If the layout changes again while children are still moving, they continue from where they are with the speed they have. Nothing jumps.
+
+Use `collapse` instead of `layout` for a list in normal flow. `layout` moves the siblings with transforms and the container's own height changes at once. `collapse` closes the row's height, so the container and everything below it follow smoothly.
+
+## Your own transitions
+
+`in` and `out` take any transition and override the preset. Build one with the functions from `@comwit/ui/motion`:
+
+```tsx
+import { fade, fly } from '@comwit/ui/motion'
+
+;<Presence
+  in={fly({ y: 12, scale: 0.94, spring: { duration: 0.3, bounce: 0.2 } })}
+  out={fade({ spring: { duration: 0.2 } })}
+>
+  {open && <Panel />}
+</Presence>
+```
+
+| Function                        | Animates                                                 |
+| ------------------------------- | -------------------------------------------------------- |
+| `fade({ opacity })`             | Opacity.                                                 |
+| `fly({ x, y, scale, opacity })` | An offset in px, optionally with a starting scale.       |
+| `scale({ from, opacity })`      | Scale around the element's transform-origin.             |
+| `blur({ amount, opacity })`     | Blur radius in px.                                       |
+| `collapse({ axis, opacity })`   | The element's own height or width, padding, margin, gap. |
+
+Every function takes a `spring`: `{ duration, bounce }` (perceived seconds, and 0 to 1 of overshoot) or `{ stiffness, damping, mass }`.
+
+A transition is an object with a `style` function. It receives `t`, from 0 (absent) to 1 (present), and returns the styles for that moment. `style(1)` must be the element's resting look.
+
+```tsx
+const flip = {
+  style: (t: number) => ({
+    opacity: Math.min(1, Math.max(0, t)),
+    transform: `perspective(600px) rotateX(${(1 - t) * 70}deg)`,
+  }),
+  spring: { duration: 0.4, bounce: 0.25 },
+}
+
+<Presence in={flip} out={flip}>…</Presence>
+```
+
+Use `transform`, `opacity` and `filter` in your own transitions. Layout animation uses the separate `translate` and `scale` properties, so both can run on one element.
+
+## Props
+
+| Prop             | Type                            | Notes                                                               |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------- |
+| `preset`         | name from `PRESETS`             | Defaults to `fade`. Template only.                                  |
+| `in` / `out`     | transition, or `false`          | Override the preset. `false` turns one side off.                    |
+| `layout`         | `true` or `"size"`              | Animate children whose position changes. `"size"` also scales.      |
+| `spring`         | spring                          | The layout spring.                                                  |
+| `initial`        | boolean                         | Also play `in` on the first render.                                 |
+| `asChild`        | boolean                         | Use the single child element as the host instead of a wrapper.      |
+| `reducedMotion`  | `"user"`, `"always"`, `"never"` | `"user"` (default) follows the system setting and skips all motion. |
+| `onExitComplete` | `(element) => void`             | Called when a removed child has finished its exit.                  |
+
+## What to know
+
+- Each DOM child of `Presence` is one animated item. Children need no refs and no special component.
+- A leaving child is the same DOM node, put back after React removed it. Its component has unmounted, so it is inert while it plays out. If the same key returns before the exit ends, it is a new element that plays `in`.
+- When `Presence` itself unmounts, its children leave with it without playing exits.
+- Selectors such as `:last-child` and `* + *` still count a leaving child. Prefer `gap` for spacing.
+- Table rows cannot be taken out of the flow, so `layout` does not suit them.
+- Layout does not animate while the window is being resized, and nothing animates inside a hidden (`display: none`) tree.
+
+## Without React
+
+`@comwit/ui/motion` is the engine on its own, with no React and no dependencies.
+
+```ts
+import { createMotionGroup, fade, fly } from '@comwit/ui/motion'
+
+const group = createMotionGroup(list, { in: fly({ y: 12 }), out: fade(), layout: true })
+
+list.append(item) // springs in
+item.remove() // stays until `out` has played; the others move into its place
+
+group.destroy()
+```
+
+`animateSpring(element, { spring, from, to, velocity, frame })` plays one spring on one element and returns `sample()`, which reads the current values and velocities so the next animation can continue from them.

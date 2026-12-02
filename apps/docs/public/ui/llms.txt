@@ -81,6 +81,10 @@ Inputs that handle Korean and Japanese IME composition, plus tables that never j
 - data-table: Server pagination with skeleton rows and a quiet refetch badge. The height never jumps. Built on TanStack Table.
 - editor: Rich text on tiptap with a compact toolbar. Built on Tiptap.
 
+### Motion
+Things appear, leave and move into place without an animation library.
+- presence: Enter, exit and layout transitions for your own lists, grids and conditional content. Springs are computed up front and played by the browser.
+
 ### Basics
 The everyday parts, styled with the same tokens.
 - button: Pill buttons that press in.
@@ -126,6 +130,7 @@ import { AnimatedBellIcon } from '@comwit/ui/icons/animated'
 - Components gallery: https://library.comwit.io/ui/components
 - Tokens and theming: https://library.comwit.io/ui/theming
 - Headless primitives (@comwit/ui without the styled files): https://library.comwit.io/ui/docs/primitives
+- Motion and transitions (Presence: enter, exit and layout transitions; the @comwit/ui/motion engine): https://library.comwit.io/ui/docs/motion
 - Page transition rules and presets (SSGOI, same config shape): https://ssgoi.dev/llms.txt
 - State (separate library): https://library.comwit.io/state/llms.txt
 - Template (Next.js project with State and UI pre-wired): https://library.comwit.io/template/llms.txt

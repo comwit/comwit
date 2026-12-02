@@ -9,7 +9,7 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 
-const slugs = ['installation', 'primitives']
+const slugs = ['installation', 'primitives', 'motion']
 export function generateStaticParams() {
   return slugs.map((slug) => ({ slug }))
 }

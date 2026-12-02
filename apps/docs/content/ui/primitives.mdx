@@ -42,4 +42,6 @@ The engine also owns the app-shell and conversation behavior that the styled tem
 
 Overlay parts (`Dialog`, `BottomSheet`, `Popover`, `DropdownMenu` and `Select` content and overlays) can animate in and out without an animation library. Put an element under the part with `asChild` and give it `usePresenceAnimation({ hidden, visible, enter, exit })`: the keyframes run through the browser's Web Animations API from the first open, the part stays mounted until the exit finishes, and a close that is reversed halfway turns back from where it is. With reduced motion only the opacity changes.
 
+For your own lists, grids and conditional content, `Presence` plays enter, exit and layout transitions on the same engine. See [Motion and transitions](/ui/docs/motion).
+
 For ready-to-customize styles, use the [CLI installation flow](/ui/docs/installation). The [component examples](/ui/components) show the styled layer.
