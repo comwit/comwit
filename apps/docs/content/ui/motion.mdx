@@ -67,7 +67,7 @@ Add `layout` and the children that remain spring to their new places whenever th
 
 - **A sibling leaves.** The leaving child is taken out of the flow at once, and the others move into its place while it plays its exit. Give the container `relative` so the leaving child stays pinned inside it.
 - **The order changes.** Sort or filter the array and each child travels to its new slot.
-- **The container changes.** Switch `flex-col` to `flex-row`, or change the number of grid columns. Nothing is added or removed; `Presence` notices the class change and moves the children.
+- **The container changes.** Switch `flex-col` to `flex-row`, change the number of grid columns, or flip a `data-state` the styles key on. Nothing is added or removed; `Presence` notices the attribute change and moves the children.
 
 ```tsx
 <div className={vertical ? 'flex flex-col gap-3' : 'flex flex-row gap-3'}>
@@ -103,7 +103,7 @@ const undo = () => {
 }
 ```
 
-This covers an undo button, a filter switched back before the cards have gone, and a panel reopened while it closes. It relies on each child rendering one element. The returning child is a fresh element: what you see continues, its component state starts over.
+This covers an undo button, a filter switched back before the cards have gone, and a panel reopened while it closes. It relies on each child rendering one element; for a child that renders several, put `data-presence-key` on the element to name it. The returning child is a fresh element: what you see continues, its component state starts over.
 
 ## A block in the flow
 
