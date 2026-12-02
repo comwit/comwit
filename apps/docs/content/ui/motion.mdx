@@ -147,6 +147,20 @@ const underline = useLayoutId<HTMLSpanElement>('tabs-underline')
 
 <Example story="Tabs" />
 
+Two elements can also hold one id at once, with a hook each: a card and the panel it opens into. The panel starts on the card and hides it; when the panel goes, the card comes back from where the panel was. It stays on its path even inside a dialog that is still scaling in, and its corner radius is not stretched.
+
+```tsx
+const card = useLayoutId<HTMLButtonElement>('project-card')
+const panel = useLayoutId<HTMLDivElement>('project-card')
+
+<button ref={card} onClick={() => setOpen(true)} />
+{open && <div ref={panel} onClick={() => setOpen(false)} />}
+```
+
+<Example story="Open" />
+
+Ids are global. Wrap a part of the tree in `LayoutScope` to give it ids of its own, so that two instances of one component do not send their elements to each other.
+
 ## A block in the flow
 
 `layout` moves what is inside the container. When the thing that has to move is outside it, such as the button under an inline error, use the `collapse` preset: it opens and closes the block's own height and real layout pushes the rest. Use `layout` for lists and grids, and `collapse` for a single block; they are not meant to be combined.
@@ -261,30 +275,31 @@ function Toast() {
 
 ## Coming from Motion
 
-| Motion                           | Here                                                                 |
-| -------------------------------- | -------------------------------------------------------------------- |
-| `<AnimatePresence>`              | `<Presence>`; children need no `motion.` component                   |
-| `initial={false}`                | The default. Pass `initial` to animate the first children.           |
-| `mode="wait"`                    | `mode="wait"`, for any number of children                            |
-| `mode="popLayout"`               | `layout`; custom components do not have to forward a ref             |
-| `custom`                         | Not needed: `in` and `out` are read when the child arrives or leaves |
-| `onExitComplete`, `useIsPresent` | The same                                                             |
-| `layout` on each child           | `layout="size"` on `Presence`                                        |
-| `layout="position"`              | `layout`                                                             |
-| `layoutDependency`               | Not needed: class, attribute, size and child-list changes are seen   |
-| `layoutScroll`, `layoutRoot`     | Not needed: scrolling and transformed ancestors do not disturb it    |
-| `LayoutGroup`                    | Mostly not needed: the container and its other children move along   |
-| `layoutId`                       | `useLayoutId(id)`: moves and scales, without a crossfade             |
-| `<MotionConfig reducedMotion>`   | `reducedMotion`                                                      |
-| `staggerChildren`                | `stagger`                                                            |
+| Motion                           | Here                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `<AnimatePresence>`              | `<Presence>`; children need no `motion.` component                                |
+| `initial={false}`                | The default. Pass `initial` to animate the first children.                        |
+| `mode="wait"`                    | `mode="wait"`, for any number of children                                         |
+| `mode="popLayout"`               | `layout`; custom components do not have to forward a ref                          |
+| `custom`                         | Not needed: `in` and `out` are read when the child arrives or leaves              |
+| `onExitComplete`, `useIsPresent` | The same                                                                          |
+| `layout` on each child           | `layout="size"` on `Presence`                                                     |
+| `layout="position"`              | `layout`                                                                          |
+| `layoutDependency`               | Not needed: class, attribute, size and child-list changes are seen                |
+| `layoutScroll`, `layoutRoot`     | Not needed: scrolling and transformed ancestors do not disturb it                 |
+| `LayoutGroup`                    | Mostly not needed for moving things together; `LayoutScope` for namespacing ids   |
+| `layoutId`                       | `useLayoutId(id)`: moves, scales and keeps the corner radius, without a crossfade |
+| `<MotionConfig reducedMotion>`   | `reducedMotion`                                                                   |
+| `staggerChildren`                | `stagger`                                                                         |
 
-What is different: the container's real width and height are animated, so content after it reflows and nothing inside is scaled. A layout change does not have to come from a render. The default `layout` only moves, so text is never stretched. There are no components to wrap children in and no refs to forward.
+What is different: the container's real width and height are animated, so content after it reflows. A layout change does not have to come from a render: a class or `data-state` flipped elsewhere, or a resize, is noticed. The default `layout` only moves, so text is not stretched. A child's own `translate` and `scale` are kept while it moves. An interrupted move continues with the velocity it had. Children do not have to be `motion.` components.
 
-Not covered: `propagate`, `usePresence` with a manual `safeToRemove`, exit animations on elements deeper than a direct child, scale correction inside a scaled child, crossfading shared elements, variants, gestures and drag.
+Not covered: `propagate`, `usePresence` with a manual `safeToRemove`, `layout` on a single element anywhere in the tree, exit animations on elements deeper than a direct child, cancelling the stretch of a scaled child's content, crossfading shared elements, variants, gestures and drag.
 
 ## What to know
 
-- Presence finds each child's DOM elements by the order they stand in. A child may render several elements. When it cannot tell which elements belong to which key, that child still plays its exit, but as a detached element without its state; put `data-presence-key` on the element to name it.
+- Presence finds each child's DOM element through its ref where the child takes one (an element such as `<li>`, a `forwardRef` component, a React 19 function component that passes `ref` on), and otherwise from the order the elements stand in. When it cannot tell which element belongs to which key, that child still plays its exit, but as a detached element without its state; put `data-presence-key` on the element to name it.
+- A leaving child is inert, so focus that was inside it is not restored when it returns.
 - When `Presence` itself unmounts, its children leave with it without playing exits.
 - Selectors such as `:last-child` and `* + *` still count a leaving child. Prefer `gap` for spacing.
 - Table rows cannot be taken out of the flow, so `layout` does not suit them.
