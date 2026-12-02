@@ -83,7 +83,7 @@ Inputs that handle Korean and Japanese IME composition, plus tables that never j
 
 ### Motion
 Things appear, leave and move into place without an animation library.
-- presence: Enter, exit and layout transitions for your own lists, grids and conditional content. Exits turn around on undo, and the container follows its children.
+- presence: Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.
 
 ### Basics
 The everyday parts, styled with the same tokens.
