@@ -262,7 +262,7 @@ export const groups = [
         name: 'presence',
         title: 'Presence',
         summary:
-          'Enter, exit and layout transitions for your own lists, grids and conditional content. Springs are computed up front and played by the browser.',
+          'Enter, exit and layout transitions for your own lists, grids and conditional content. Exits turn around on undo, and the container follows its children.',
       },
     ],
   },

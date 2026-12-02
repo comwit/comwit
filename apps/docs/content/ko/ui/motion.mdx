@@ -27,8 +27,8 @@ import { Presence } from '@/components/ui/presence'
 
 export function Tasks({ tasks }: { tasks: Task[] }) {
   return (
-    <div className="flex flex-col gap-2">
-      <Presence preset="collapse">
+    <div className="relative flex flex-col gap-2">
+      <Presence preset="pop" layout>
         {tasks.map((task) => (
           <TaskRow key={task.id} task={task} />
         ))}
@@ -58,14 +58,14 @@ export function Tasks({ tasks }: { tasks: Task[] }) {
 
 `preset`은 트랜지션 한 쌍의 이름입니다. 설치된 `presence.tsx`에 들어 있으며, `PRESETS`를 수정해 조정합니다.
 
-| 프리셋     | 용도                                                            |
-| ---------- | --------------------------------------------------------------- |
-| `fade`     | 불투명도만 바뀝니다. 기본값입니다.                              |
-| `pop`      | 카드, 칩, 타일. 살짝 튀며 커집니다.                             |
-| `rise`     | 토스트와 배너. 아래에서 제자리로 떠오릅니다.                    |
-| `blur`     | 같은 자리에서 교체되는 콘텐츠.                                  |
-| `collapse` | 목록의 행. 행 자체의 높이를 닫아서 아래 내용이 함께 따라옵니다. |
-| `none`     | 등장·퇴장 없음. `layout`과 함께 써서 이동만 애니메이션합니다.   |
+| 프리셋     | 용도                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `fade`     | 불투명도만 바뀝니다. 기본값입니다.                                   |
+| `pop`      | 행, 카드, 칩, 타일. 살짝 튀며 커집니다.                              |
+| `rise`     | 토스트와 배너. 아래에서 제자리로 떠오릅니다.                         |
+| `blur`     | 같은 자리에서 교체되는 콘텐츠.                                       |
+| `collapse` | 인라인 오류처럼 흐름 안에 있는 블록 하나. 자체 높이를 열고 닫습니다. |
+| `none`     | 등장·퇴장 없음. `layout`과 함께 써서 이동만 애니메이션합니다.        |
 
 <a id="layout"></a>
 
@@ -73,18 +73,8 @@ export function Tasks({ tasks }: { tasks: Task[] }) {
 
 `layout`을 주면 남아 있는 자식이 위치가 바뀔 때마다 스프링으로 새 자리에 이동합니다.
 
-```tsx
-<div className="relative grid grid-cols-3 gap-3">
-  <Presence preset="pop" layout>
-    {cards.map((card) => (
-      <Card key={card.id} card={card} />
-    ))}
-  </Presence>
-</div>
-```
-
 - **형제가 빠질 때.** 빠지는 자식은 즉시 흐름에서 벗어나고, 퇴장이 재생되는 동안 나머지가 그 자리로 이동합니다. 빠지는 자식이 컨테이너 안에 고정되도록 컨테이너에 `relative`를 주세요.
-- **순서가 바뀔 때.** 배열을 정렬하거나 섞으면 각 자식이 새 자리로 이동합니다.
+- **순서가 바뀔 때.** 배열을 정렬하거나 필터링하면 각 자식이 새 자리로 이동합니다.
 - **컨테이너가 바뀔 때.** `flex-col`을 `flex-row`로 바꾸거나 그리드 열 수를 바꿔 보세요. 추가되거나 제거되는 요소가 없어도 `Presence`가 클래스 변경을 감지해 자식을 이동시킵니다.
 
 ```tsx
@@ -97,11 +87,55 @@ export function Tasks({ tasks }: { tasks: Task[] }) {
 </div>
 ```
 
+컨테이너는 자식을 따라갑니다. 변화로 컨테이너가 높아지거나 낮아지거나, 넓어지거나 좁아지면 한 번에 바뀌지 않고 스프링으로 새 크기에 도달합니다. 그래서 목록을 감싼 카드가 부드럽게 줄어들고 그 뒤의 콘텐츠도 함께 움직입니다. 스프링이 멈추면 크기 지정은 풀리며, 컨테이너에 고정 높이가 남지 않습니다. 이 컨테이너에는 `Presence`의 자식만 두세요. 그 안의 다른 콘텐츠는 이동시키지 않습니다.
+
 `layout`은 자식을 이동시키고 크기는 바로 바뀌게 둡니다. `layout="size"`는 이전 크기에서부터 확대·축소도 합니다. 재생 중에는 글자와 모서리 반경이 늘어나므로 텍스트가 없는 상자에만 사용하세요.
 
 자식이 이동하는 도중에 레이아웃이 다시 바뀌면, 현재 위치와 속도에서 그대로 이어 갑니다. 튀는 일이 없습니다.
 
-일반 흐름의 목록에는 `layout` 대신 `collapse`를 사용하세요. `layout`은 형제를 transform으로 옮기고 컨테이너 자체의 높이는 바로 바뀝니다. `collapse`는 행의 높이를 닫으므로 컨테이너와 그 아래 내용이 함께 부드럽게 따라옵니다.
+<a id="undo-and-returning-items"></a>
+
+## 실행 취소와 되돌아오는 항목
+
+자식이 아직 나가는 중인데 같은 key가 돌아오면 퇴장이 되돌아옵니다. 돌아온 자식은 옆에 새로 등장하지 않고, 나가던 자식의 모습·위치·속도에서 이어 갑니다. 따로 할 일은 없습니다. 상태에서 항목을 빼고 다시 넣으면 `Presence`가 key로 둘을 잇습니다.
+
+```tsx
+const [tasks, setTasks] = useState(initial)
+const [removed, setRemoved] = useState<Task | null>(null)
+
+const remove = (task: Task) => {
+  setTasks((list) => list.filter((item) => item.id !== task.id))
+  setRemoved(task)
+}
+const undo = () => {
+  if (removed) setTasks((list) => [removed, ...list])
+  setRemoved(null)
+}
+```
+
+실행 취소 버튼, 카드가 다 사라지기 전에 되돌린 필터, 닫히는 중에 다시 연 패널이 여기에 해당합니다. 자식 하나가 요소 하나를 렌더링할 때 동작합니다. 돌아온 자식은 새 요소이므로 보이는 모습은 이어지지만 컴포넌트 상태는 처음부터 시작합니다.
+
+<a id="a-block-in-the-flow"></a>
+
+## 흐름 안의 블록 하나
+
+`layout`은 `Presence`의 자식을 이동시킵니다. 인라인 오류 아래의 버튼이나 배너 아래의 페이지처럼 움직여야 할 것이 `Presence` 밖에 있다면 `collapse` 프리셋을 사용하세요. 블록 자체의 높이를 열고 닫아서 실제 레이아웃이 뒤따르는 모든 것을 밀어냅니다.
+
+```tsx
+<form onSubmit={submit}>
+  <Input aria-invalid={invalid} value={email} onChange={change} />
+  <Presence preset="collapse">
+    {invalid && (
+      <p key="error" role="alert">
+        Enter a complete email address.
+      </p>
+    )}
+  </Presence>
+  <Button type="submit">Continue</Button>
+</form>
+```
+
+목록과 그리드에는 `layout`을, 이런 블록 하나에는 `collapse`를 사용하세요. 둘을 함께 쓰도록 만든 것이 아닙니다.
 
 <a id="your-own-transitions"></a>
 
@@ -116,7 +150,7 @@ import { fade, fly } from '@comwit/ui/motion'
   in={fly({ y: 12, scale: 0.94, spring: { duration: 0.3, bounce: 0.2 } })}
   out={fade({ spring: { duration: 0.2 } })}
 >
-  {open && <Panel />}
+  {open && <Panel key="panel" />}
 </Presence>
 ```
 
@@ -150,23 +184,23 @@ const flip = {
 
 ## Props
 
-| Prop             | 타입                            | 설명                                                              |
-| ---------------- | ------------------------------- | ----------------------------------------------------------------- |
-| `preset`         | `PRESETS`의 이름                | 기본값은 `fade`. 템플릿에만 있습니다.                             |
-| `in` / `out`     | 트랜지션 또는 `false`           | 프리셋보다 우선합니다. `false`는 한쪽을 끕니다.                   |
-| `layout`         | `true` 또는 `"size"`            | 위치가 바뀌는 자식을 애니메이션합니다. `"size"`는 scale도 합니다. |
-| `spring`         | 스프링                          | 레이아웃 스프링.                                                  |
-| `initial`        | boolean                         | 첫 렌더에서도 `in`을 재생합니다.                                  |
-| `asChild`        | boolean                         | 래퍼 대신 유일한 자식 요소를 호스트로 사용합니다.                 |
-| `reducedMotion`  | `"user"`, `"always"`, `"never"` | `"user"`(기본값)는 시스템 설정을 따르며 모든 모션을 생략합니다.   |
-| `onExitComplete` | `(element) => void`             | 제거된 자식의 퇴장이 끝나면 호출됩니다.                           |
+| Prop             | 타입                            | 설명                                                                     |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------------ |
+| `preset`         | `PRESETS`의 이름                | 기본값은 `fade`. 템플릿에만 있습니다.                                    |
+| `in` / `out`     | 트랜지션 또는 `false`           | 프리셋보다 우선합니다. `false`는 한쪽을 끕니다.                          |
+| `layout`         | `true` 또는 `"size"`            | 자식을 이동시키고 컨테이너 크기를 보간합니다. `"size"`는 scale도 합니다. |
+| `spring`         | 스프링                          | 레이아웃 스프링.                                                         |
+| `initial`        | boolean                         | 첫 렌더에서도 `in`을 재생합니다.                                         |
+| `asChild`        | boolean                         | 래퍼 대신 유일한 자식 요소를 호스트로 사용합니다.                        |
+| `reducedMotion`  | `"user"`, `"always"`, `"never"` | `"user"`(기본값)는 시스템 설정을 따르며 모든 모션을 생략합니다.          |
+| `onExitComplete` | `(element) => void`             | 제거된 자식의 퇴장이 끝나면 호출됩니다.                                  |
 
 <a id="what-to-know"></a>
 
 ## 알아 둘 점
 
 - `Presence`의 DOM 자식 하나가 애니메이션 단위 하나입니다. 자식에 ref나 전용 컴포넌트가 필요하지 않습니다.
-- 빠지는 자식은 React가 제거한 뒤 다시 넣은 같은 DOM 노드입니다. 컴포넌트는 이미 언마운트됐으므로 퇴장하는 동안 조작할 수 없습니다(inert). 퇴장이 끝나기 전에 같은 key가 돌아오면 `in`을 재생하는 새 요소입니다.
+- 빠지는 자식은 React가 제거한 뒤 다시 넣은 같은 DOM 노드입니다. 컴포넌트는 이미 언마운트됐으므로 퇴장하는 동안 조작할 수 없습니다(inert).
 - `Presence` 자체가 언마운트되면 자식은 퇴장을 재생하지 않고 함께 사라집니다.
 - `:last-child`, `* + *` 같은 선택자는 빠지는 자식도 셉니다. 간격에는 `gap`을 쓰는 편이 좋습니다.
 - 표의 행은 흐름에서 뺄 수 없으므로 `layout`에 맞지 않습니다.
@@ -178,12 +212,17 @@ const flip = {
 
 ## React 없이
 
-`@comwit/ui/motion`은 엔진만 따로 담은 서브패스입니다. React도, 의존성도 없습니다.
+`@comwit/ui/motion`은 엔진만 따로 담은 서브패스입니다. React도, 의존성도 없습니다. `identity`로 어떤 요소가 같은 대상을 나타내는지 알려 주면, 여기서도 돌아온 항목의 퇴장이 되돌아옵니다.
 
 ```ts
 import { createMotionGroup, fade, fly } from '@comwit/ui/motion'
 
-const group = createMotionGroup(list, { in: fly({ y: 12 }), out: fade(), layout: true })
+const group = createMotionGroup(list, {
+  in: fly({ y: 12 }),
+  out: fade(),
+  layout: true,
+  identity: (element) => element.dataset.id,
+})
 
 list.append(item) // springs in
 item.remove() // stays until `out` has played; the others move into its place
