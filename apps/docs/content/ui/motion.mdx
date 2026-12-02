@@ -156,7 +156,9 @@ Use `transform`, `opacity` and `filter` in your own transitions. Layout animatio
 - When `Presence` itself unmounts, its children leave with it without playing exits.
 - Selectors such as `:last-child` and `* + *` still count a leaving child. Prefer `gap` for spacing.
 - Table rows cannot be taken out of the flow, so `layout` does not suit them.
-- Layout does not animate while the window is being resized, and nothing animates inside a hidden (`display: none`) tree.
+- `layout` adds to a child's own `translate` and `scale`, so Tailwind's `translate-*` and `scale-*` utilities keep working while it moves. Sticky and fixed children are not moved.
+- A child that resizes on its own (streaming text, a section opening inside a card) moves its neighbours directly, without a spring. So does a container that is being resized continuously, such as the window or a dragged splitter.
+- Nothing animates inside a hidden (`display: none`) tree.
 
 ## Without React
 
