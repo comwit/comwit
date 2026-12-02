@@ -40,6 +40,10 @@ Chrome that behaves like a native app and gets out of the way while you read.
 - pull-to-refresh: Pull down at the top to reload. Only the dial moves, so sticky bars stay put.
 - drag-scroller: Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.
 
+### Motion
+Things appear, leave and move into place without an animation library.
+- presence: Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.
+
 ### Chat
 Header, messages and composer that fill their parent. The list is virtualized and scrolls the way each kind of conversation expects.
 - chat: Messenger mode keeps you at the bottom; assistant mode lifts your message to the top and streams the answer under it. Built on React Virtuoso.
@@ -80,10 +84,6 @@ Inputs that handle Korean and Japanese IME composition, plus tables that never j
 - form: react-hook-form fields with accessible messages. Built on React Hook Form.
 - data-table: Server pagination with skeleton rows and a quiet refetch badge. The height never jumps. Built on TanStack Table.
 - editor: Rich text on tiptap with a compact toolbar. Built on Tiptap.
-
-### Motion
-Things appear, leave and move into place without an animation library.
-- presence: Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.
 
 ### Basics
 The everyday parts, styled with the same tokens.

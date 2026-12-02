@@ -23,7 +23,6 @@ const guides = [
   { href: '/ui/icons', label: 'Icons' },
   { href: '/ui/theming', label: 'Tokens and theming' },
   { href: '/ui/docs/primitives', label: 'Headless primitives' },
-  { href: '/ui/docs/motion', label: 'Motion and transitions' },
 ]
 
 /**
@@ -113,8 +112,15 @@ function NavContent({
     )
   }
   const visibleGroups = groups
-    .map((g) => ({ ...g, items: g.items.filter(matches) }))
-    .filter((g) => g.items.length)
+    .map((g) => ({
+      ...g,
+      items: g.items.filter(matches),
+      // A group that belongs to a guide lists the guide's sections above its components.
+      sections: (g.guide?.sections ?? []).filter(
+        (section) => !q || `${section.title} ${localize(section.title)}`.toLowerCase().includes(q)
+      ),
+    }))
+    .filter((g) => g.items.length || g.sections.length)
 
   // Reveal the active item within the sidebar scroller without moving the page.
   React.useEffect(() => {
@@ -152,7 +158,7 @@ function NavContent({
           role="search"
           onSubmit={(e) => {
             e.preventDefault()
-            const first = visibleGroups[0]?.items[0]
+            const first = visibleGroups.find((g) => g.items.length)?.items[0]
             if (!first) return
             if (onGallery) return goTo(first, first)
             router.push(hrefOf(first))
@@ -200,14 +206,36 @@ function NavContent({
         <nav aria-label={copy('text158')}>
           {visibleGroups.map((g) => (
             <div key={g.id} className="mt-3 first:mt-0">
-              <Link
-                href={`${GALLERY}#${g.id}`}
-                onClick={onAnchorClick(g.id, g.items[0])}
-                className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent"
-              >
-                <Copy text={g.title} />
-              </Link>
+              {g.guide ? (
+                <Link
+                  href={g.guide.href}
+                  onClick={onNavigate}
+                  aria-current={pathname === g.guide.href ? 'page' : undefined}
+                  className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent aria-[current=page]:bg-primary-surface aria-[current=page]:text-primary-ink"
+                >
+                  <Copy text={g.title} />
+                </Link>
+              ) : (
+                <Link
+                  href={`${GALLERY}#${g.id}`}
+                  onClick={onAnchorClick(g.id, g.items[0])}
+                  className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent"
+                >
+                  <Copy text={g.title} />
+                </Link>
+              )}
               <ul className="ml-3 border-l border-border">
+                {g.sections.map((section) => (
+                  <li key={section.id}>
+                    <Link
+                      href={`${g.guide!.href}#${section.id}`}
+                      onClick={onNavigate}
+                      className="-ml-px flex h-8 items-center border-l-2 border-transparent pl-3 text-body-sm text-soft-foreground transition-colors duration-fast hover:border-border-strong hover:text-foreground"
+                    >
+                      <Copy text={section.title} />
+                    </Link>
+                  </li>
+                ))}
                 {g.items.map((name) => {
                   const isActive = active === name
                   return (
