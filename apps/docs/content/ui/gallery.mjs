@@ -12,6 +12,11 @@ export const credits = {
   sonner: { label: 'Sonner', href: 'https://sonner.emilkowal.ski' },
   'overlay-kit': { label: 'overlay-kit', href: 'https://overlay-kit.slash.page' },
   '@tiptap/react': { label: 'Tiptap', href: 'https://tiptap.dev' },
+  '@milkdown/crepe': { label: 'Milkdown', href: 'https://milkdown.dev' },
+  'react-markdown': {
+    label: 'react-markdown',
+    href: 'https://github.com/remarkjs/react-markdown',
+  },
   '@tanstack/react-table': { label: 'TanStack Table', href: 'https://tanstack.com/table' },
   'react-day-picker': { label: 'React DayPicker', href: 'https://daypicker.dev' },
   'react-hook-form': { label: 'React Hook Form', href: 'https://react-hook-form.com' },
@@ -274,10 +279,30 @@ export const groups = [
           'Server pagination with skeleton rows and a quiet refetch badge. The height never jumps.',
       },
       {
-        name: 'editor',
-        title: 'Editor',
+        name: 'toolbar-editor',
+        title: 'Toolbar editor',
         exhibit: 'wide',
-        summary: 'Rich text on tiptap with a compact toolbar.',
+        summary: 'Markdown in and out, with a formatting toolbar, autosave and image uploads.',
+      },
+      {
+        name: 'markdown-editor',
+        title: 'Markdown editor',
+        exhibit: 'wide',
+        summary: 'The same editor without a toolbar: markdown shortcuts format as you type.',
+      },
+      {
+        name: 'block-editor',
+        title: 'Block editor',
+        exhibit: 'wide',
+        summary:
+          'Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads.',
+      },
+      {
+        name: 'markdown-viewer',
+        title: 'Markdown viewer',
+        exhibit: 'wide',
+        summary:
+          'Renders saved markdown in the editors’ typography, with optional code highlighting.',
       },
     ],
   },

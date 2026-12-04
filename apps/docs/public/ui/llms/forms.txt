@@ -49,12 +49,33 @@ Read this when building a form or settings screen, picking dates, times or month
   npm: @comwit/ui, @tanstack/react-table, class-variance-authority, clsx, tailwind-merge.
   Built on TanStack Table.
 
-- editor: Rich text on tiptap with a compact toolbar.
-  Add: npx comwit-ui@latest add editor
-  Import: import { Editor } from '@/components/ui/editor'
-  Also copies: button, interaction, separator, ui-text, utils.
-  npm: @comwit/ui, @tiptap/react, class-variance-authority, clsx, tailwind-merge.
+- toolbar-editor: Markdown in and out, with a formatting toolbar, autosave and image uploads.
+  Add: npx comwit-ui@latest add toolbar-editor
+  Import: import { ToolbarEditor } from '@/components/ui/toolbar-editor'
+  Also copies: button, glass, input, interaction, markdown-styles, overlay-motion, popover, separator, ui-text, utils.
+  npm: @comwit/ui, @tiptap/extension-image, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-placeholder, @tiptap/extension-table, @tiptap/markdown, @tiptap/pm, @tiptap/react, @tiptap/starter-kit, class-variance-authority, clsx, tailwind-merge.
   Built on Tiptap.
+
+- markdown-editor: The same editor without a toolbar: markdown shortcuts format as you type.
+  Add: npx comwit-ui@latest add markdown-editor
+  Import: import { MarkdownEditor } from '@/components/ui/markdown-editor'
+  Also copies: button, interaction, markdown-styles, ui-text, utils.
+  npm: @comwit/ui, @tiptap/extension-image, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-placeholder, @tiptap/extension-table, @tiptap/markdown, @tiptap/pm, @tiptap/react, @tiptap/starter-kit, class-variance-authority, clsx, tailwind-merge.
+  Built on Tiptap.
+
+- block-editor: Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads.
+  Add: npx comwit-ui@latest add block-editor
+  Import: import { BlockEditor } from '@/components/ui/block-editor'
+  Also copies: button, interaction, markdown-styles, ui-text, utils.
+  npm: @codemirror/language, @comwit/ui, @lezer/highlight, @milkdown/crepe, @milkdown/kit, class-variance-authority, clsx, tailwind-merge.
+  Built on Milkdown.
+
+- markdown-viewer: Renders saved markdown in the editors’ typography, with optional code highlighting.
+  Add: npx comwit-ui@latest add markdown-viewer
+  Import: import { MarkdownViewer } from '@/components/ui/markdown-viewer'
+  Also copies: interaction, markdown-styles, utils.
+  npm: @comwit/ui, clsx, react-markdown, remark-gfm, tailwind-merge.
+  Built on react-markdown.
 
 ```tsx
 'use client'
@@ -276,4 +297,4 @@ export default function Example() {
 }
 ```
 
-Basic inputs (input, input-group, textarea, label, switch) are in https://library.comwit.io/ui/llms/components.txt. Rich text: https://library.comwit.io/ui/llms/editor.txt
+Basic inputs (input, input-group, textarea, label, switch) are in https://library.comwit.io/ui/llms/components.txt. Markdown editors and the viewer: https://library.comwit.io/ui/llms/editor.txt

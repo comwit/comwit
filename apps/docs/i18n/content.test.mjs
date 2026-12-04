@@ -141,7 +141,8 @@ test('every gallery summary, example title and description has translated copy',
   }
   const directory = new URL('../../packages/ui/apps/storybook/specs/', root)
   for (const file of readdirSync(directory).filter((file) => file.endsWith('.mjs'))) {
-    const { specs } = await import(new URL(file, directory).href)
+    // Shared helper modules (such as _markdown-examples.mjs) export no specs.
+    const { specs = [] } = await import(new URL(file, directory).href)
     for (const spec of specs) {
       for (const story of spec.stories) {
         const words = story.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(' ')
