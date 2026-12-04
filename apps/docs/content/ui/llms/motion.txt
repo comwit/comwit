@@ -1,0 +1,9 @@
+# Comwit UI: motion and transitions
+
+Read this when your own content should animate: something appears or disappears, list items are added, removed or reordered, a layout changes, or one element moves between places. Route-to-route page transitions belong to the mobile shell (https://library.comwit.io/ui/llms/mobile.txt); dialogs, sheets, popovers, menus and selects already animate (https://library.comwit.io/ui/llms/overlays.txt). Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Install
+
+{{catalog:motion}}
+
+{{doc:motion}}

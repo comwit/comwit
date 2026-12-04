@@ -1,0 +1,273 @@
+# Comwit UI: popups, toasts, dialogs, sheets, menus and glass
+
+Read this when the UI asks the user something, confirms an action, shows a notification, or floats a panel, sheet or menu above the page. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Choose
+
+- Ask or confirm from code, without open state: `await popup.confirm({ description })` (resolves `true`/`false`), `await popup.alert({ description })`, `await popup.sheet<T>(render, { title })` (resolves the value passed to `resolve`, or `undefined` when dismissed). Import `popup` from the copied lib/popup.
+- Tell what happened: `toast()` from the copied toast file.
+- A modal window you compose yourself: Dialog. A panel from a screen edge: Sheet (`side`). A panel from the bottom with drag to dismiss: BottomSheet.
+- A small panel or menu next to its trigger: Popover, DropdownMenu.
+- An inline message inside the page: Alert. An empty list: EmptyState.
+- A floating surface of your own: Glass, GlassSurface or GlassButton. Use the components; never copy glass CSS.
+
+## Mount once
+
+popup (and the pickers on phones) need overlay-kit's `OverlayProvider`; toast needs the copied `Toaster`. Mount both once in a client component near the root. Setup and code: https://library.comwit.io/ui/llms/setup.txt
+
+## Notifications and popups
+
+- toast: Glass toasts, one surface for every status. Full width at the top on phones, top right on desktop.
+  Add: npx comwit-ui@latest add toast
+  Import: import { Toaster, Toast, toast } from '@/components/ui/toast'
+  Also copies: button, glass, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, sonner, tailwind-merge.
+  Built on Sonner.
+
+- popup: await popup.confirm(), popup.alert() and popup.sheet() from anywhere, no state needed.
+  Add: npx comwit-ui@latest add popup
+  Import: import { popup } from '@/lib/popup'
+  Also copies: bottom-sheet, button, dialog, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, overlay-kit, tailwind-merge.
+  Built on overlay-kit.
+
+- alert: Inline callout in five tones.
+  Add: npx comwit-ui@latest add alert
+  Import: import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+  Also copies: utils.
+  npm: class-variance-authority, clsx, tailwind-merge.
+
+- empty-state: When a list is empty, offer the one thing to do next.
+  Add: npx comwit-ui@latest add empty-state
+  Import: import { EmptyState } from '@/components/ui/empty-state'
+  Also copies: utils.
+  npm: clsx, tailwind-merge.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { CheckIcon } from '@comwit/ui/icons'
+import { popup } from '@/lib/popup'
+import { Button } from '@/components/ui/button'
+
+export default function Example() {
+  const [result, setResult] = React.useState('')
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Button
+        onClick={async () => {
+          const ok = await popup.confirm({
+            title: 'Publish changes?',
+            description: 'Your edits will be visible to everyone with access to this page.',
+            confirmText: 'Publish',
+            cancelText: 'Keep editing',
+          })
+          setResult(ok ? 'Published' : 'Still a draft')
+        }}
+      >
+        Publish page
+      </Button>
+      {result ? <p className="text-caption text-muted-foreground">{result}</p> : null}
+    </div>
+  )
+}
+```
+
+```tsx
+const ok = await popup.confirm({
+  title: 'Delete project?',
+  description: 'This cannot be undone.',
+  confirmText: 'Delete',
+  destructive: true,
+})
+
+const picked = await popup.sheet<string>(
+  ({ resolve }) => <PlanList onSelect={resolve} />,
+  { title: 'Choose a plan' }
+)
+```
+
+```tsx
+'use client'
+
+import { toast } from '@/components/ui/toast'
+import { Button } from '@/components/ui/button'
+
+export default function Example() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.promise(
+            new Promise<{ name: string }>((resolve) =>
+              setTimeout(() => resolve({ name: 'Q3 launch' }), 1800)
+            ),
+            {
+              loading: 'Publishing project…',
+              success: (project) => project.name + ' is live',
+              error: "Couldn't publish project",
+            }
+          )
+        }
+      >
+        Publish project
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.promise(
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Network error')), 1800)),
+            {
+              loading: 'Syncing calendar…',
+              success: 'Calendar synced',
+              error: "Couldn't sync calendar. Check your connection and try again.",
+            }
+          )
+        }
+      >
+        Sync (fails)
+      </Button>
+    </div>
+  )
+}
+```
+
+- `toast(title, options)`, `toast.success | error | warning | info | loading`, `toast.promise(promise, { loading, success, error })`, `toast.dismiss(id)`, and `toast.custom((id) => <Toast id={id} … />)` for your own content on the same glass surface. Options: `id` (calling again with the same id updates that toast), `description`, `duration` (ms, `Infinity` keeps it), `icon`, `action` and `cancel` (`{ label, onClick }`), `closeButton`, `dismissible`, `position`, `onDismiss`, `onAutoClose`.
+- Phones: full width at the top, swipe up to dismiss. Desktop: top right, swipe right.
+
+## Glass, menus and popovers
+
+- glass: Four materials: morphing lens, blur, frosted and fade. Put it under any container.
+  Add: npx comwit-ui@latest add glass
+  Import: import { Glass, GlassSurface, GlassButton } from '@/components/ui/glass'
+  Also copies: button, interaction, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- dropdown-menu: Menus on morphing glass. Hover tints the text instead of filling the row.
+  Add: npx comwit-ui@latest add dropdown-menu
+  Import: import { DropdownMenu, DropdownMenuPortal, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from '@/components/ui/dropdown-menu'
+  Also copies: button, glass, interaction, overlay-motion, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- popover: Anchored glass panel for small tasks next to their trigger.
+  Add: npx comwit-ui@latest add popover
+  Import: import { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from '@/components/ui/popover'
+  Also copies: button, glass, interaction, overlay-motion, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { ArrowUpDownIcon, CopyIcon, CreditCardIcon, LogOutIcon, MailIcon, MessageSquareIcon, MoreHorizontalIcon, PencilIcon, SettingsIcon, Share2Icon, SlidersHorizontalIcon, Trash2Icon, UserRoundIcon } from '@comwit/ui/icons'
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+
+export default function Example() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <UserRoundIcon />
+          My account
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56">
+        <DropdownMenuLabel>jordan@acme.com</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem>
+            <UserRoundIcon />
+            Profile
+            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <CreditCardIcon />
+            Billing
+            <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <SettingsIcon />
+            SettingsIcon
+            <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">
+          <LogOutIcon />
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+```
+
+## Dialog, sheet, bottom sheet
+
+- dialog: Modal window.
+  Add: npx comwit-ui@latest add dialog
+  Import: import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+  Also copies: button, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- sheet: Panel from any edge.
+  Add: npx comwit-ui@latest add sheet
+  Import: import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+  Also copies: button, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- bottom-sheet: Rises from the bottom. Drag the handle down to dismiss; the scrim fades as you pull.
+  Add: npx comwit-ui@latest add bottom-sheet
+  Import: import { BottomSheet, BottomSheetTrigger, BottomSheetClose, BottomSheetPortal, BottomSheetOverlay, BottomSheetContent, BottomSheetHandle, BottomSheetHeader, BottomSheetFooter, BottomSheetTitle, BottomSheetDescription } from '@/components/ui/bottom-sheet'
+  Also copies: button, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+## Bottom sheet
+
+`bottom-sheet` installs a sheet that rises from the bottom with a grab handle. Drag the handle down, or the body while its scroller is at the top, and the sheet follows your finger; past a quarter of its height or with a quick flick it closes, otherwise it springs back. The gesture and its thresholds live in the `BottomSheet` primitive of `@comwit/ui`; the copied file draws the glass surface and the handle.
+
+```tsx
+'use client'
+
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetDescription,
+  BottomSheetFooter,
+  BottomSheetHeader,
+  BottomSheetTitle,
+  BottomSheetTrigger,
+  BottomSheetClose,
+} from '@/components/ui/bottom-sheet'
+
+;<BottomSheet>
+  <BottomSheetTrigger asChild>
+    <Button variant="outline">Filters</Button>
+  </BottomSheetTrigger>
+  <BottomSheetContent>
+    <BottomSheetHeader>
+      <BottomSheetTitle>Filters</BottomSheetTitle>
+      <BottomSheetDescription>Drag the handle down to dismiss.</BottomSheetDescription>
+    </BottomSheetHeader>
+    <div className="min-h-0 flex-1 overflow-y-auto px-5">…</div>
+    <BottomSheetFooter>
+      <BottomSheetClose asChild>
+        <Button>Apply</Button>
+      </BottomSheetClose>
+    </BottomSheetFooter>
+  </BottomSheetContent>
+</BottomSheet>
+```
+
+Give a long body `min-h-0 flex-1 overflow-y-auto`. `drag="handle"` limits the gesture to the handle, `closeThreshold` and `velocityThreshold` tune when a release closes, and `container` portals the sheet into an app shell instead of `body`. `popup.sheet()` opens the same component imperatively.
+
+## Motion and glass rules
+
+- Every overlay part already animates in and out (lib/overlay-motion). Do not wrap overlays in Presence or add CSS animations to them.
+- Never put `filter`, `mask`, `clip-path` or `opacity` on an ancestor of a glass surface, and keep `opacity`, `filter` and `backdrop-filter` out of `will-change`.
+- Glass inside your own container: give the container `relative isolate` and a radius, put `<Glass />` inside it, and give the content `relative z-raised`.
+
+Related: date, time and month pickers open `popup.sheet` on phones (https://library.comwit.io/ui/llms/forms.txt); the mobile shell (https://library.comwit.io/ui/llms/mobile.txt).

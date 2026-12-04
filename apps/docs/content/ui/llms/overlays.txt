@@ -1,0 +1,65 @@
+# Comwit UI: popups, toasts, dialogs, sheets, menus and glass
+
+Read this when the UI asks the user something, confirms an action, shows a notification, or floats a panel, sheet or menu above the page. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Choose
+
+- Ask or confirm from code, without open state: `await popup.confirm({ description })` (resolves `true`/`false`), `await popup.alert({ description })`, `await popup.sheet<T>(render, { title })` (resolves the value passed to `resolve`, or `undefined` when dismissed). Import `popup` from the copied lib/popup.
+- Tell what happened: `toast()` from the copied toast file.
+- A modal window you compose yourself: Dialog. A panel from a screen edge: Sheet (`side`). A panel from the bottom with drag to dismiss: BottomSheet.
+- A small panel or menu next to its trigger: Popover, DropdownMenu.
+- An inline message inside the page: Alert. An empty list: EmptyState.
+- A floating surface of your own: Glass, GlassSurface or GlassButton. Use the components; never copy glass CSS.
+
+## Mount once
+
+popup (and the pickers on phones) need overlay-kit's `OverlayProvider`; toast needs the copied `Toaster`. Mount both once in a client component near the root. Setup and code: https://library.comwit.io/ui/llms/setup.txt
+
+## Notifications and popups
+
+{{catalog:notifications}}
+
+{{example:popup}}
+
+```tsx
+const ok = await popup.confirm({
+  title: 'Delete project?',
+  description: 'This cannot be undone.',
+  confirmText: 'Delete',
+  destructive: true,
+})
+
+const picked = await popup.sheet<string>(
+  ({ resolve }) => <PlanList onSelect={resolve} />,
+  { title: 'Choose a plan' }
+)
+```
+
+{{example:toast:PromiseToast}}
+
+- `toast(title, options)`, `toast.success | error | warning | info | loading`, `toast.promise(promise, { loading, success, error })`, `toast.dismiss(id)`, and `toast.custom((id) => <Toast id={id} … />)` for your own content on the same glass surface. Options: `id` (calling again with the same id updates that toast), `description`, `duration` (ms, `Infinity` keeps it), `icon`, `action` and `cancel` (`{ label, onClick }`), `closeButton`, `dismissible`, `position`, `onDismiss`, `onAutoClose`.
+- Phones: full width at the top, swipe up to dismiss. Desktop: top right, swipe right.
+
+## Glass, menus and popovers
+
+{{catalog:surfaces}}
+
+{{example:dropdown-menu}}
+
+## Dialog, sheet, bottom sheet
+
+{{item:dialog}}
+
+{{item:sheet}}
+
+{{item:bottom-sheet}}
+
+{{doc:installation#bottom-sheet}}
+
+## Motion and glass rules
+
+- Every overlay part already animates in and out (lib/overlay-motion). Do not wrap overlays in Presence or add CSS animations to them.
+- Never put `filter`, `mask`, `clip-path` or `opacity` on an ancestor of a glass surface, and keep `opacity`, `filter` and `backdrop-filter` out of `will-change`.
+- Glass inside your own container: give the container `relative isolate` and a radius, put `<Glass />` inside it, and give the content `relative z-raised`.
+
+Related: date, time and month pickers open `popup.sheet` on phones (https://library.comwit.io/ui/llms/forms.txt); the mobile shell (https://library.comwit.io/ui/llms/mobile.txt).

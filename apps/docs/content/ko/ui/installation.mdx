@@ -73,7 +73,7 @@ export default function SaveButton() {
 
 `bar="tab" | "back" | "sheet"`로 앱 바를 고릅니다. 화면 상단을 직접 구성한다면 생략하세요. 앱 바와 safe-area 여백 없이 경계만 렌더링합니다.
 
-탭 경로(`tabs[].href`)는 탭 바를 유지하고 탭 순서대로 좌우 이동합니다. 다른 라우트는 안쪽으로 진입하며 바도 함께 이동합니다. 기본 동작 위에 시트나 확대 규칙을 추가하려면 `page-transition`의 `transitions={appTransitions(tabPaths, { transitions: [...] })}`를 전달하세요. Next.js 버전은 각 레이아웃에서 선택한 세그먼트를 읽으므로 인터셉트된 `@modal` 라우트 아래에 탭이 유지됩니다. React Router와 TanStack Router 버전은 pathname을 사용하고 일반 버전은 `path`와 `onNavigate`를 받습니다. 복사된 `app-shell.tsx`에 조합이 드러나 있으며 프레임 너비, 배경, 새로고침 다이얼을 직접 스타일링할 수 있습니다.
+탭 경로(`tabs[].href`)는 탭 바를 유지하고 탭 순서대로 좌우 이동합니다. 다른 라우트는 안쪽으로 진입하며 바도 함께 이동합니다. 기본 동작 위에 시트나 확대 규칙을 추가하려면 `page-transition`의 `transitions={appTransitions(tabPaths, { transitions: [...] })}`를 전달하세요. 인터셉트된 `@modal` 라우트는 현재 탭 화면 위에 열리고, 탭 화면은 그대로 유지됩니다. 라우터별 버전은 라우터에서 경로를 읽고, 일반 버전은 `path`와 `onNavigate`를 받습니다. 복사된 `app-shell.tsx`에 조합이 드러나 있으며 프레임 너비, 배경, 새로고침 다이얼을 직접 스타일링할 수 있습니다.
 
 <a id="page-transitions"></a>
 

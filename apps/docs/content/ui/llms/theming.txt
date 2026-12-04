@@ -1,0 +1,22 @@
+# Comwit UI: tokens and theming
+
+Read this when changing colors, dark mode, type, radius, shadows, spacing, page gutters or layering, or when styling your own markup to match the components. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Rules
+
+- `init` writes comwit-tokens.css (the token contract) and imports it from your global CSS. Override the variables after that import, in `:root` and `.dark`; components read utilities, never literal values, so no component edits are needed.
+- Change the primitive layer (the literal values) and leave the semantic tokens as aliases of it. Pair every surface color X with its text color X-foreground.
+- Dark mode is the `.dark` class on an ancestor (usually `<html>`): it switches the token values, `dark:` variants and `color-scheme` together.
+- In markup, use the utilities below (`bg-primary`, `text-muted-foreground`, `rounded-card`, `text-title-md`, `px-gutter`, `z-appbar` …), never hardcoded colors, and merge classes with `cn()` from lib/utils. When you add a utility name to the tokens, register it in lib/utils.ts too, or `cn()` drops it.
+- Give page content its side margins with `px-gutter` (the --page-gutter token, safe-area aware) so it lines up with the phone toasts.
+- Try token changes live: https://library.comwit.io/ui/theming
+
+## Utilities
+
+{{utilities}}
+
+## Tokens
+
+Default values; `var(--x)` values are aliases. Colors show their dark value when it differs.
+
+{{tokens}}

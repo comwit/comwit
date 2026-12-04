@@ -1,0 +1,9 @@
+# Comwit UI: rich text editor
+
+Read this when a screen needs rich text input. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+{{item:editor}}
+
+{{example:editor}}
+
+Read the copied editor file for its props and toolbar.

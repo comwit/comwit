@@ -1,0 +1,153 @@
+# Comwit UI: chat screens
+
+Read this when building a conversation screen: messaging between people, or an AI assistant that streams answers. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Install
+
+- chat: Messenger mode keeps you at the bottom; assistant mode lifts your message to the top and streams the answer under it.
+  Add: npx comwit-ui@latest add chat
+  Import: import { Chat, ChatHeader, ChatTitle, ChatDescription, ChatHeaderActions, ChatMessages, ChatScrollToBottom, ChatMessage, ChatBubble, ChatMessageMeta, ChatTyping, ChatDivider, ChatComposer, ChatComposerInput, ChatComposerActions, ChatComposerSubmit } from '@/components/ui/chat'
+  Also copies: button, glass, interaction, textarea, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+  Built on React Virtuoso.
+
+## Chat
+
+`chat` installs one file with the whole conversation screen as compound parts: `Chat` fills its parent, `ChatHeader` sits on top, `ChatMessages` is a virtualized list (built on [React Virtuoso](https://virtuoso.dev) inside `@comwit/ui`) and `ChatComposer` is the input. The file is styling only: the scroll rules, virtualization, Enter/IME handling and auto-grow are the `Chat` primitive in the engine, so you can restyle every part without touching behavior. Give the parent a height, then compose:
+
+```tsx
+'use client'
+
+import {
+  Chat,
+  ChatBubble,
+  ChatComposer,
+  ChatHeader,
+  ChatMessage,
+  ChatMessages,
+  ChatTitle,
+} from '@/components/ui/chat'
+
+export function Thread({ messages, send }: Props) {
+  return (
+    <div className="h-dvh">
+      <Chat mode="messenger">
+        <ChatHeader>
+          <ChatTitle>Ava Chen</ChatTitle>
+        </ChatHeader>
+        <ChatMessages items={messages} isOwn={(m) => m.mine}>
+          {(m) => (
+            <ChatMessage align={m.mine ? 'end' : 'start'}>
+              <ChatBubble>{m.text}</ChatBubble>
+            </ChatMessage>
+          )}
+        </ChatMessages>
+        <ChatComposer onSend={send} />
+      </Chat>
+    </div>
+  )
+}
+```
+
+`mode` chooses the scroll rules. `messenger` (people) lands your messages at the bottom and follows theirs only while you are already there; scrolled up, a glass pill counts the new ones. `assistant` (AI) lifts the message you send to the top and streams the answer under it, the way chat assistants do. Both open at the last message. Pass `footer={<ChatTyping />}` while the other side is typing, `pending` and `onStop` to the composer while an answer streams, and give `ChatMessages` a `key` per conversation so a new thread starts at its own end. The data shape is yours: `items` can be anything, `isOwn` tells the list which messages are yours (the default reads `role === 'user'`).
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { PaperclipIcon, PhoneIcon, SparklesIcon } from '@comwit/ui/icons'
+type Turn = { id: number; role: 'user' | 'assistant'; text: string }
+type Note = { id: number; from: 'me' | 'ava' | 'system'; text: string; time?: string }
+const ANSWER =
+  'Day one is the east: land, pick up the car and drive to Seongsan for the sunrise peak the next morning, so stay nearby. Day two is Hallasan by the Yeongsil trail, which is the shorter route with the better views, and grilled black pork in the evening. Day three is the west coast: the Suwolbong cliffs, a slow lunch of abalone porridge in Hallim, and the flight home from Jeju City.'
+const THREAD: Note[] = [
+  { id: 1, from: 'system', text: 'Yesterday' },
+  { id: 2, from: 'ava', text: 'Are we still on for the coast road on Saturday?', time: '6:10 PM' },
+  { id: 3, from: 'me', text: 'Yes! I booked the car for 9.', time: '6:12 PM' },
+  { id: 4, from: 'ava', text: 'Perfect. I found a noodle place near the harbor that opens at eleven.', time: '6:12 PM' },
+  { id: 5, from: 'me', text: 'Send me the pin?', time: '6:14 PM' },
+  { id: 6, from: 'ava', text: 'Sent. It is the one with the blue roof.', time: '6:15 PM' },
+  { id: 7, from: 'system', text: 'Today' },
+  { id: 8, from: 'ava', text: 'Morning! Weather looks clear until the afternoon.', time: '8:02 AM' },
+  { id: 9, from: 'me', text: 'Great, I will bring the good camera.', time: '8:05 AM' },
+  { id: 10, from: 'ava', text: 'And one book too many, knowing you.', time: '8:05 AM' },
+  { id: 11, from: 'me', text: 'Two, actually.', time: '8:06 AM' },
+]
+const REPLIES = [
+  'Ha. See you at nine then.',
+  'I will grab coffee for both of us on the way.',
+  'Sunrise peak first, then the harbor?',
+  'Sounds good to me.',
+]
+const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+import { Chat, ChatHeader, ChatTitle, ChatDescription, ChatHeaderActions, ChatMessages, ChatMessage, ChatBubble, ChatMessageMeta, ChatTyping, ChatDivider, ChatComposer, ChatComposerInput, ChatComposerActions, ChatComposerSubmit } from '@/components/ui/chat'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+
+export default function Example() {
+  const [turns, setTurns] = React.useState<Turn[]>([
+    { id: 1, role: 'user', text: 'Plan three days in Jeju for two people who like hiking and seafood.' },
+    { id: 2, role: 'assistant', text: ANSWER },
+  ])
+  const [pending, setPending] = React.useState(false)
+  const timer = React.useRef(0)
+  const stop = () => {
+    window.clearInterval(timer.current)
+    setPending(false)
+  }
+  const send = (text: string) => {
+    const id = Date.now()
+    setTurns((t) => [...t, { id, role: 'user', text }])
+    setPending(true)
+    const words = ANSWER.split(' ')
+    let count = 0
+    window.setTimeout(() => {
+      setTurns((t) => [...t, { id: id + 1, role: 'assistant', text: '' }])
+      timer.current = window.setInterval(() => {
+        count += 1
+        setTurns((t) =>
+          t.map((m) => (m.id === id + 1 ? { ...m, text: words.slice(0, count).join(' ') } : m))
+        )
+        if (count >= words.length) stop()
+      }, 45)
+    }, 700)
+  }
+  React.useEffect(() => () => window.clearInterval(timer.current), [])
+  const waiting = pending && turns[turns.length - 1]?.role === 'user'
+  return (
+    <div className="h-[520px] w-full max-w-md overflow-hidden rounded-card border border-border bg-background shadow-card">
+      <Chat mode="assistant">
+        <ChatHeader>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-surface text-primary-ink">
+            <SparklesIcon className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <ChatTitle>Trip planner</ChatTitle>
+            <ChatDescription>Answers stream in below your message</ChatDescription>
+          </div>
+        </ChatHeader>
+        <ChatMessages
+          items={turns}
+          footer={
+            waiting ? (
+              <ChatMessage>
+                <ChatTyping />
+              </ChatMessage>
+            ) : null
+          }
+        >
+          {(turn) => (
+            <ChatMessage align={turn.role === 'user' ? 'end' : 'start'}>
+              <ChatBubble>{turn.text}</ChatBubble>
+            </ChatMessage>
+          )}
+        </ChatMessages>
+        <ChatComposer placeholder="Ask anything" onSend={send} pending={pending} onStop={stop} />
+      </Chat>
+    </div>
+  )
+}
+```
+
+- Inside the mobile app shell, put the chat in a page's AppScreen: https://library.comwit.io/ui/llms/mobile.txt
+- Default composer and list text comes from lib/ui-text.ts (`uiText.chat`).

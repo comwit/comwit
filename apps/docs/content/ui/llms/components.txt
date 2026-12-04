@@ -1,0 +1,17 @@
+# Comwit UI: components and what `add` installs
+
+Read this when choosing a component, or to know what `npx comwit-ui@latest add <name>` copies, exports and installs. Imports use the default aliases; with custom comwit.json aliases the paths follow them (https://library.comwit.io/ui/llms/setup.txt). The copied file is the API reference: read it for parts and props. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Basics
+
+{{catalog:basics}}
+
+{{example:button}}
+
+## Helper files
+
+The CLI copies these when a component imports them; add them by name to use them directly.
+
+{{registry}}
+
+Every other component, with the guide that covers it, is listed in the index: https://library.comwit.io/ui/llms.txt

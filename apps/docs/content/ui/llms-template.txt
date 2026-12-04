@@ -2,6 +2,8 @@
 
 Styled React components that the comwit-ui CLI copies into your project as source, on top of the headless @comwit/ui engine. Behavior (gestures, scroll rules, focus, keyboard, IME) lives in @comwit/ui; the copied files compose its parts and apply the design tokens, so restyling them never breaks behavior. Where a proven library already does the job, a component wraps it under a neutral name and installs it as an npm dependency (noted below). Independent of Comwit State.
 
+This file is the index. Find your situation below and read the linked guide completely before writing code; each guide is enough on its own.
+
 ## Install
 
 Requires React 18 or 19 and Tailwind CSS v4 (Next.js: App Router).
@@ -11,52 +13,40 @@ npx comwit-ui@latest init
 npx comwit-ui@latest add button dialog input
 ```
 
-init creates comwit.json, wires comwit-tokens.css and installs the base dependencies. add copies each component, plus the components and lib/* files it uses, into components/ui and lib (aliases in comwit.json, under src/ when tsconfig maps @/* to ./src/*), then installs its npm dependencies. Existing files are skipped: --overwrite replaces local edits, --dry previews, --no-install skips npm.
+init creates comwit.json, wires comwit-tokens.css and installs the base dependencies. add copies each component, plus the components and lib/* files it uses, into components/ui and lib (aliases in comwit.json, under src/ when tsconfig maps @/* to ./src/*), then installs its npm dependencies. Existing files are skipped: --overwrite replaces local edits, --dry previews, --no-install skips npm. `npx comwit-ui@latest list` prints every item.
 
-```tsx
-'use client'
-import { Button } from '@/components/ui/button'
-```
+## Rules for every project
 
 - The copied file is the API reference: read it for parts and props, and edit it directly.
-- Import from the copied files, never from @comwit/ui-templates. ScrollChromeProvider, useScrollChrome, useMobile and useMobileDevice come from @comwit/ui.
-- Default text (button labels, placeholders, screen-reader names) and the picker date locale live in one copied file, lib/ui-text.ts. `init --locale ko` installs the Korean version; edit that file to change wording, or pass the component's labels/placeholder props for one screen.
-- Set the --font-pretendard variable on <html> (for example with next/font/local), or components fall back to the system font.
-- Mount once: the copied Toaster for toast (then call toast() from '@/components/ui/toast', not sonner's), OverlayProvider from overlay-kit for popup, ScrollChromeProvider around the scroller for app-bar and bottom-nav, PageTransition with framework={routeFramework} in the root layout for page-transition (AppShell does this for you). The root layout renders no boundary: each route-group layout renders AppGroupLayout or TabShell, and each page renders AppScreen or DetailScreen as its top-most element, unkeyed. Intercepted @modal pages are not wrapped.
-- Style with the token utilities (bg-primary, text-muted-foreground, rounded-card …), not hardcoded colors, and merge classes with cn() from lib/utils; a plain twMerge drops token utilities. Keep your own global element rules inside @layer base. Give page content its side margins with px-gutter (the --page-gutter token, safe-area aware) so it lines up with the phone toasts. Theme by overriding the CSS variables; dark mode is the .dark class.
+- Import from the copied files (the paths follow comwit.json aliases), never from @comwit/ui-templates. ScrollChromeProvider, useScrollChrome, useMobile, useMobileDevice and useBackNavigation come from @comwit/ui.
+- Mount once, in a client component near the root: the copied Toaster for toast (call toast() from the copied toast file, never from sonner), and OverlayProvider from overlay-kit for popup and for the date, time and month pickers on phones.
+- Style with the token utilities (bg-primary, text-muted-foreground, rounded-card …), not hardcoded colors, and merge classes with cn() from lib/utils; a plain twMerge drops token utilities. Theme by overriding the CSS variables; dark mode is the .dark class.
+- Default text and the picker date locale live in the copied lib/ui-text.ts (`init --locale ko` for Korean).
+
+## Which guide to read
+
+- Setting up a project, comwit.json and aliases, default text language, providers, updating copied files: https://library.comwit.io/ui/llms/setup.txt
+- Building a mobile-app-like screen (bottom tabs, app bars with back, full-screen details, page transitions, pull to refresh, bottom sheets), including the Comwit Template's one-time app setup: https://library.comwit.io/ui/llms/mobile.txt
+- Animating your own content: something appears or disappears, list items are added, removed or reordered, a layout changes, one element moves between places (Presence, @comwit/ui/motion): https://library.comwit.io/ui/llms/motion.txt
+- Asking the user from code (await popup.confirm/alert/sheet), toasts, dialogs, side sheets, bottom sheets, menus, popovers, glass surfaces: https://library.comwit.io/ui/llms/overlays.txt
+- Forms and validation, text fields, select, autocomplete, date, time and month pickers, checkboxes, radios, chips, segmented controls, pagination, data tables: https://library.comwit.io/ui/llms/forms.txt
+- A chat screen, for people or for an AI assistant: https://library.comwit.io/ui/llms/chat.txt
+- Everyday parts (button, badge, input, tabs, accordion, card, table, avatar, skeleton …) and the helper files the CLI copies: https://library.comwit.io/ui/llms/components.txt
+- Colors, dark mode, type scale, radius, shadows, spacing, page gutters, z-index layers: https://library.comwit.io/ui/llms/theming.txt
+- Icons: https://library.comwit.io/ui/llms/icons.txt
+- Rich text editing: https://library.comwit.io/ui/llms/editor.txt
+- Your own styling on the headless engine, without the copied files: https://library.comwit.io/ui/llms/primitives.txt
 
 ## Components
 
-Add any of them by name: npx comwit-ui@latest add <name>. The gallery shows each one live with copyable code.
+Add any of them by name: npx comwit-ui@latest add <name>. Each group links the guide that covers it.
 
 {{components}}
 
-## Icons
-
-The original Comwit icon set (143 glyphs on a 24px grid) ships inside @comwit/ui, which init already installs. Static icons are pure SVG and work in Server Components; animated ones carry their own 'use client' boundary and play a spring gesture on hover, click, mount or when replayKey changes. Unused icons tree-shake away.
-
-```tsx
-import { SearchIcon, CheckIcon } from '@comwit/ui/icons'
-import { AnimatedBellIcon } from '@comwit/ui/icons/animated'
-
-<SearchIcon size={20} />
-<CheckIcon title="Saved" />
-<button data-icon-trigger aria-label="Notifications">
-  <AnimatedBellIcon size={20} />
-</button>
-```
-
-- Props: size (default 24), color (currentColor), strokeWidth (1.65), title, className and any SVG attribute. Icons are decorative unless given a title or aria-label; label the button when the icon is its only content.
-- Put data-icon-trigger on the enclosing button or link so its whole area plays the icon. Browse names and copy snippets: https://library.comwit.io/ui/icons
-
 ## More
 
-- Installation guide, with page transitions, bottom sheet and chat in depth: https://library.comwit.io/ui/docs/installation
-- Components gallery: https://library.comwit.io/ui/components
-- Tokens and theming: https://library.comwit.io/ui/theming
-- Headless primitives (@comwit/ui without the styled files): https://library.comwit.io/ui/docs/primitives
-- Motion and transitions (Presence: enter, exit and layout transitions; the @comwit/ui/motion engine): https://library.comwit.io/ui/docs/motion
-- Page transition rules and presets (SSGOI, same config shape): https://ssgoi.dev/llms.txt
+- Components gallery, live with copyable code: https://library.comwit.io/ui/components
+- Page transition engine (SSGOI, same config shape): https://ssgoi.dev/llms.txt
 - State (separate library): https://library.comwit.io/state/llms.txt
 - Template (Next.js project with State and UI pre-wired): https://library.comwit.io/template/llms.txt
 - All Comwit guides: https://library.comwit.io/llms.txt

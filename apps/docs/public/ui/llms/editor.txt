@@ -1,0 +1,30 @@
+# Comwit UI: rich text editor
+
+Read this when a screen needs rich text input. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+- editor: Rich text on tiptap with a compact toolbar.
+  Add: npx comwit-ui@latest add editor
+  Import: import { Editor } from '@/components/ui/editor'
+  Also copies: button, interaction, separator, ui-text, utils.
+  npm: @comwit/ui, @tiptap/react, class-variance-authority, clsx, tailwind-merge.
+  Built on Tiptap.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { Editor } from '@/components/ui/editor'
+
+export default function Example() {
+  return (
+    <div className="w-full max-w-lg">
+      <Editor
+        placeholder="Write an update for your team"
+        value={`<p>The <strong>v2.4</strong> release ships on Friday. Highlights:</p><ul><li>Faster project search</li><li>Dark theme for the editor</li></ul>`}
+      />
+    </div>
+  )
+}
+```
+
+Read the copied editor file for its props and toolbar.

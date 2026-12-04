@@ -1,0 +1,317 @@
+# Comwit UI: mobile app screens
+
+Read this completely before building an app-like product or screen with Comwit UI: bottom tabs, app bars with back, full-screen details, page transitions, pull to refresh and bottom sheets. The route examples use the Next.js App Router; the components also ship React Router, TanStack Router and router-less variants. "Comwit Template projects" at the end applies only to projects created with `npm create comwit`. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Install
+
+The project must already have run `npx comwit-ui@latest init` (https://library.comwit.io/ui/llms/setup.txt): comwit.json must exist, and the shell's full-height rules come from the comwit-tokens.css it installs.
+
+```bash
+npx comwit-ui@latest add app-shell app-screen
+npx comwit-ui@latest add bottom-sheet
+```
+
+app-shell and app-screen together copy the whole shell (each entry below lists what it brings). Never write your own app bar, tab bar, scroller or transition boundary; edit the copied files instead.
+
+- app-shell: The whole mobile shell in one piece: the only scroller, pull to refresh, shared scroll intent, page transitions and history-aware back. Installed for your router.
+  Add: npx comwit-ui@latest add app-shell
+  Import: import { AppShell, TabShell } from '@/components/ui/app-shell'
+  Router variants: generic, nextjs, react-router, tanstack-router (detected from package.json; --router to choose).
+  Also copies: app-group-layout, bottom-nav, button, glass, interaction, page-transition, pull-to-refresh, route-boundary, tab-bar, ui-text, utils.
+  npm: @comwit/ui, @ssgoi/react, class-variance-authority, clsx, tailwind-merge.
+
+- app-screen: One screen = app bar + body. Tab roots flow, details reveal with a glass back button that falls back to the parent route on direct entry.
+  Add: npx comwit-ui@latest add app-screen
+  Import: import { AppScreen, DetailScreen } from '@/components/ui/app-screen'
+  Also copies: app-bar, button, glass, interaction, page-transition, route-boundary, ui-text, utils.
+  npm: @comwit/ui, @ssgoi/react, class-variance-authority, clsx, tailwind-merge.
+  Built on SSGOI.
+
+- app-bar: Glass top bar. Hides while you scroll down, returns the moment you scroll up.
+  Add: npx comwit-ui@latest add app-bar
+  Import: import { AppBar, AppBarTitle, AppBarActions, AppBarBackButton, FloatingBackButton } from '@/components/ui/app-bar'
+  Also copies: button, glass, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- bottom-nav: Floating tab capsule. The indicator springs between tabs; the bar shrinks as you scroll.
+  Add: npx comwit-ui@latest add bottom-nav
+  Import: import { BottomNav, BottomNavItem } from '@/components/ui/bottom-nav'
+  Also copies: button, glass, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- page-transition: Hero, zoom, drill or fade from the photo grid into the photo. Each page is its own boundary; your router or plain state drives it.
+  Add: npx comwit-ui@latest add page-transition
+  Import: import { PageTransition, PageBoundary, appTransitions, drill, sheet, slide, axis, zoom, hero, fade } from '@/components/ui/page-transition'
+  Also copies: route-boundary, utils.
+  npm: @ssgoi/react, clsx, tailwind-merge.
+  Built on SSGOI.
+
+- bottom-sheet: Rises from the bottom. Drag the handle down to dismiss; the scrim fades as you pull.
+  Add: npx comwit-ui@latest add bottom-sheet
+  Import: import { BottomSheet, BottomSheetTrigger, BottomSheetClose, BottomSheetPortal, BottomSheetOverlay, BottomSheetContent, BottomSheetHandle, BottomSheetHeader, BottomSheetFooter, BottomSheetTitle, BottomSheetDescription } from '@/components/ui/bottom-sheet'
+  Also copies: button, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- pull-to-refresh: Pull down at the top to reload. Only the dial moves, so sticky bars stay put.
+  Add: npx comwit-ui@latest add pull-to-refresh
+  Import: import { PullToRefresh, PullIndicator } from '@/components/ui/pull-to-refresh'
+  Also copies: ui-text, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- drag-scroller: Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.
+  Add: npx comwit-ui@latest add drag-scroller
+  Import: import { DragScroller } from '@/components/ui/drag-scroller'
+  Also copies: utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- app-group-layout
+  Add: npx comwit-ui@latest add app-group-layout
+  Import: import { AppGroupLayout } from '@/components/ui/app-group-layout'
+  Also copies: page-transition, route-boundary, utils.
+  npm: @ssgoi/react, clsx, tailwind-merge.
+
+- tab-bar
+  Add: npx comwit-ui@latest add tab-bar
+  Import: import { TabBar, renderTabIcon } from '@/components/ui/tab-bar'
+  Router variants: generic, nextjs, react-router, tanstack-router (detected from package.json; --router to choose).
+  Also copies: bottom-nav, button, glass, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- route-boundary
+  Add: npx comwit-ui@latest add route-boundary
+  Import: import { RouteBoundary, RoutePathProvider, routeFramework } from '@/components/ui/route-boundary'
+  Router variants: generic, nextjs, react-router, tanstack-router (detected from package.json; --router to choose).
+  Also copies: page-transition, utils.
+  npm: @ssgoi/react, clsx, tailwind-merge.
+
+## Mobile app shell
+
+For an app with bottom tabs and full-screen details, `comwit-ui add app-shell app-screen` installs the whole shell for your router and you only place it. `AppShell` is the phone frame around the routed area: the one `<main>` scroller (its structural styles are forced inline by the `AppShell` primitive, so a sticky bottom nav never jitters and the leaving page always anchors to the scroller), pull to refresh, the scroll intent the app bar and tab bar share, page transitions and history-aware back. `AppShell` holds the provider and renders no boundary. `TabShell` goes in the layout of the tab screens: the body swaps while the tab bar stays. `AppGroupLayout` is the same group boundary for layouts without a tab bar. `AppScreen` and `DetailScreen` are each page's top-most element, with its app bar.
+
+```tsx
+// app/(app)/layout.tsx — the provider only, no boundary
+<AppShell tabs={APP_TABS}>{children}</AppShell>
+// app/(app)/(tabs)/layout.tsx — tab screens; an intercepted @modal slot stays outside
+<><TabShell>{children}</TabShell>{modal}</>
+// app/(app)/(detail)/layout.tsx — full-screen details
+<AppGroupLayout>{children}</AppGroupLayout>
+// every page — the top-most element, no wrapper above it
+<AppScreen bar="tab" title="Home">…</AppScreen>
+<DetailScreen fallback="/">…</DetailScreen>
+```
+
+`bar="tab" | "back" | "sheet"` picks the app bar. Omit it for a screen that owns its top edge: no app bar, no safe-area spacing, only the boundary.
+
+Tab paths (`tabs[].href`) keep the tab bar and slide sideways in tab order; every other route drills in and takes the bar with it. Pass `transitions={appTransitions(tabPaths, { transitions: [...] })}` from `page-transition` to add sheet or zoom rules on top of that default. An intercepted `@modal` route opens over the current tab page, which stays in place. The router variants read the route from your router; the generic one takes `path` and `onNavigate`. Nothing in the shell is a black box: the copied `app-shell.tsx` is the composition, and the frame width, background and refresh dial are yours to restyle.
+
+## Route layout
+
+```text
+app/
+├── layout.tsx                    # root: <html>, global providers (OverlayProvider, Toaster). No AppShell, no boundary.
+├── (app)/
+│   ├── layout.tsx                # renders the client shell: <AppShell tabs={APP_TABS}>. The one <Ssgoi>. No boundary.
+│   ├── (shell)/layout.tsx        # optional, apps that also serve desktop: <AppGroupLayout> with the desktop header inside
+│   ├── (tabs)/
+│   │   ├── layout.tsx            # <><TabShell>{children}</TabShell>{modal}</>
+│   │   ├── page.tsx              # the "/" tab: <AppScreen bar="tab" title="Home">
+│   │   ├── search/page.tsx       # <AppScreen bar="tab" title="Search">
+│   │   └── @modal/               # optional: default.tsx returns null; (.)… intercept pages are not wrapped
+│   ├── (detail)/
+│   │   ├── layout.tsx            # <AppGroupLayout>{children}</AppGroupLayout>
+│   │   └── posts/[id]/page.tsx   # <DetailScreen fallback="/posts">
+│   └── (entry)/
+│       ├── layout.tsx            # <AppGroupLayout>{children}</AppGroupLayout>
+│       └── login/page.tsx        # <AppScreen> without bar
+└── (site)/ (admin)/ …            # other sections: no AppShell, no SSGOI
+```
+
+Group names are yours (the Comwit Template calls the tab group `(top-level)`). With `(shell)`, `(tabs)` and `(detail)` move under it and `(entry)` stays outside, so entry screens leave the desktop header behind.
+
+Rules:
+
+- One `<Ssgoi>`, rendered by AppShell (through PageTransition) in the layout above every app group. That layout renders no boundary. Nothing outside the app section renders SSGOI.
+- AppShell takes `tabs` with icon components, which cannot be passed from a Server Component. Render AppShell inside a `'use client'` component that imports the tab list, and render that component from the layout.
+- Every route-group layout and every persistent layout renders AppGroupLayout (TabShell for the tab group) as its top-most element. Persistent chrome (tab bar, desktop header) goes inside it.
+- Every page renders AppScreen or DetailScreen as its top-most element, in the route file or in the one component the route file renders. Suspense, fragments and sibling scripts may sit above it; a wrapper element may not. Put the page's Suspense inside the screen so loading and error states keep the app bar and back button. Never nest screens or put one inside a Suspense fallback.
+- Pass the bar explicitly: `bar="tab"` on tab screens; DetailScreen (`variant="back"` default, or `"sheet"`) or `bar="back"`/`"sheet"` on details; no `bar` for screens that own their top edge (entry, payment, full-bleed hero).
+- `@modal` intercept pages render no screen. Keep the `{modal}` slot outside TabShell as a sibling, with `@modal/default.tsx` returning `null`. Intercepts are `@modal` overlays only: a detail has one canonical route and no full-page `(.)` intercept. While a soft-intercepted modal is open, the visible background boundaries take the modal's URL as their id (@ssgoi/react 7.5), so a transition rule keyed on the background path may not match.
+- A nested persistent layout (a workspace such as `projects/[id]/layout.tsx` with its own tabs or sidebar) renders one AppGroupLayout around the whole workspace; its sub-pages render no screen.
+- Boundaries are the top-most element and never keyed. Only the copied shell components render `<Ssgoi>` or `SsgoiPageBoundary`. Never use `SsgoiLayoutBoundary`, `SsgoiRouteBoundary`, `config.layouts` or the `@ssgoi/react/nextjs|remix|react-router|tanstack-router` subpaths, and never wrap a page in a bare `div` to satisfy a rule.
+
+## Shell values
+
+The tab list is the single source for the tab bar, the tab order and the transition direction. Keep it in one module:
+
+```ts
+import { HouseIcon, SearchIcon, UserRoundIcon } from '@comwit/ui/icons'
+import type { AppTab } from '@/components/ui/tab-bar'
+
+export const APP_TABS: readonly AppTab[] = [
+  { href: '/', label: 'Home', icon: HouseIcon },
+  { href: '/search', label: 'Search', icon: SearchIcon },
+  { href: '/me', label: 'Me', icon: UserRoundIcon },
+]
+
+export const APP_TAB_PATHS: readonly string[] = APP_TABS.map((tab) => tab.href)
+```
+
+Each `href` is a page in the tab group. `icon` is a component or an element.
+
+```tsx
+'use client'
+
+import { AppShell } from '@/components/ui/app-shell'
+import { appTransitions, sheet } from '@/components/ui/page-transition'
+import { APP_TABS, APP_TAB_PATHS } from './app-tabs'
+
+const transitions = appTransitions(APP_TAB_PATHS, {
+  transitions: [{ on: '/compose', transition: sheet({ type: 'blur' }) }],
+})
+
+export function AppFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <AppShell tabs={APP_TABS} transitions={transitions}>
+      {children}
+    </AppShell>
+  )
+}
+```
+
+- AppShell (Next.js, React Router, TanStack Router): `tabs`, `transitions` (default `appTransitions(tab hrefs)`), `top` (content above the scroller, such as an install banner; it then owns the top safe area), `onRefresh` (pull to refresh; omitted, the gesture is off), `className`. The generic variant also takes `path` and `onNavigate`.
+- `appTransitions(tabPaths, { transitions?, scrollLock? })` returns the SSGOI config: an `ordered` rule over the tab paths with `axis({ type: 'x', feel: 'snappy' })`, then your `transitions`, then `drill()` for every other path at priority -100. Rule syntax and presets: https://ssgoi.dev/llms.txt. The presets `drill`, `sheet`, `slide`, `axis`, `zoom`, `hero` and `fade` are re-exported from page-transition.
+- While a transition runs, SSGOI ignores wheel, single-finger touchmove and page-scroll keys (`scrollLock`, on by default). Keep it; pass `appTransitions(APP_TAB_PATHS, { scrollLock: false })` only when the app blocks that input itself.
+- `routeFramework` (copied route-boundary file) is how the engine reads your router; AppShell passes it to PageTransition. A hand-built shell passes the same module-scope object: `<PageTransition config={config} framework={routeFramework}>`.
+- Back: AppScreen `fallback` (default `/`) and DetailScreen `fallback` (required) name the logical parent. The back button goes back inside the app, or replaces with `fallback` after direct entry, reload or a PWA launch. For your own button call `useBackNavigation('/posts')` from @comwit/ui at the component top level, inside AppShell.
+- App bar behavior: tab `flow`, back `reveal` (hides on scroll down, returns on scroll up), sheet `pinned`; override with `appBarBehavior`. `title`, `leading` (replaces the title, such as a search field) and `actions` fill the bar. `className` lands on the boundary element, so the page background moves with the page.
+- Compose and selection screens: `<DetailScreen variant="sheet" fallback="…">` (close button) plus a `sheet()` rule for that path in `transitions`.
+- Full-bleed hero: `<AppScreen>` without `bar`, plus `<FloatingBackButton onClick={useBackNavigation('/posts')} />` from app-bar.
+
+## Detail routes (Next.js)
+
+- One canonical route per detail, linked with `<Link href="/posts/123">`.
+- Keep the route file a thin synchronous Server Component: no `await params`, no data fetch and no `'use client'` in the body. A client component inside reads the id with `useParams` and loads the data. `generateMetadata` may read the item on the server (title, noindex for a missing item); it does not delay in-app navigation, a server await in the body does.
+
+```tsx
+// app/(app)/(detail)/posts/[id]/page.tsx
+import { Suspense } from 'react'
+import { DetailScreen } from '@/components/ui/app-screen'
+import { PostDetail, PostSkeleton } from '@/features/posts/post-detail'
+
+export default function Page() {
+  return (
+    <DetailScreen fallback="/posts">
+      <Suspense fallback={<PostSkeleton />}>
+        <PostDetail />
+      </Suspense>
+    </DetailScreen>
+  )
+}
+```
+
+## Page transitions
+
+`page-transition` installs the provider, a route boundary for your router and the presets (`drill`, `sheet`, `slide`, `axis`, `zoom`, `hero`, `fade`) as plain component source, the same way as any other component. `AppShell` already mounts the provider. Without it, mount the provider once and pass `routeFramework`, which tells the engine how to read your router:
+
+```tsx
+'use client'
+
+import { PageTransition, drill, sheet } from '@/components/ui/page-transition'
+import { routeFramework } from '@/components/ui/route-boundary'
+
+const transitions = {
+  transitions: [
+    { on: '/posts/**', except: '/posts', transition: drill() },
+    { on: '/compose', transition: sheet({ type: 'blur' }) },
+  ],
+}
+
+export function AppRoot({ children }: { children: React.ReactNode }) {
+  return (
+    <PageTransition config={transitions} framework={routeFramework}>
+      {children}
+    </PageTransition>
+  )
+}
+```
+
+The CLI reads `package.json` and installs the `route-boundary` variant for Next.js, React Router or TanStack Router; pass `--router` to choose, or use the generic one, where `RoutePathProvider` supplies your router's pathname.
+
+Boundaries follow the route structure:
+
+- The root layout holds only the provider and renders no boundary.
+- Every route-group layout renders `AppGroupLayout` (or `TabShell`), with persistent chrome such as the tab bar inside it.
+- Every page renders `AppScreen` or `DetailScreen` as its top-most element, with no wrapper element above it. Suspense and fragments are fine. A custom screen can use `RouteBoundary` instead.
+- Intercepted `@modal` pages are not wrapped. Keep the `{modal}` slot outside the group boundary, as a sibling.
+
+These boundaries are unkeyed, built on SSGOI's `SsgoiPageBoundary`. With `cacheComponents`, Next.js keeps visited routes alive in React `<Activity>`: hiding a route is the exit, showing it again is the enter, and Back restores its state because nothing forces a remount. That is why the boundary must be the top-most element. Routers that unmount routes work the same way; give each route its own page component, or key `AppScreen` by path when one component renders several paths.
+
+Without a router, use the keyed `PageBoundary`. It takes `path` directly, so a `useState` value works, which is how the [gallery](https://library.comwit.io/ui/components#page-transition) demos drill, sheet and hero. When the key changes, the engine keeps the detached node, lays it `position: absolute` over the new page and animates both. Don't mix keyed and unkeyed boundaries in the same region.
+
+`PageTransition` lays a layout-only shell (`flex min-h-dvh flex-col`); inside your own scroller pass `className="min-h-full"`. The scroller holds everything else, the way a native app shell is built: it anchors the leaving page (`relative`), contains its stacking (`z-0`) and clips it sideways (`overflow-x-clip`). Give your scroller `relative z-0 overflow-x-clip overflow-y-auto` and put `PageTransition` at its top, or put `relative z-0 overflow-x-clip` on `body` when the document scrolls. Keep any element with its own overflow out of the path between the scroller and a sticky bottom nav, and keep the scroller a stacking context; either one makes iOS Safari reposition the nav late while it scrolls, so it jitters. Use `clip`, never `overflow-x-hidden`, which would turn that element into a scroll container. Give every page a background; `PageBoundary` is `min-h-full` by default so a short page stays as tall as the shell while it leaves and its sticky bars do not ride up. The app bar belongs to the page, inside the boundary, so it moves with the page; `AppScreen` does this.
+
+The leaving page is laid `position: absolute` at the top of its nearest positioned ancestor, so if you ever put chrome above a boundary, give that boundary a `relative` parent or it jumps up by the chrome's height.
+
+`hero()` carries one element between two pages: give it `data-hero-exit-key={id}` where you leave and `data-hero-enter-key={id}` where you arrive, plus `data-hero-radius` (the corner radius in px) on both ends so the corners morph with the box. Rules, every preset, persistent layouts, scroll restoration and troubleshooting are documented by [SSGOI](https://ssgoi.dev/llms.txt), the engine behind it; the config shape is identical, only the component names differ.
+
+## Bottom sheet and pull to refresh
+
+- BottomSheet and `await popup.sheet(...)` from lib/popup: https://library.comwit.io/ui/llms/overlays.txt. BottomSheetContent portals to `body`; pass `container` to portal into another element, such as a transformed phone frame.
+- Pull to refresh is part of AppShell: pass `onRefresh={() => refetch()}` (a promise keeps the dial spinning until it settles). Use the separate PullToRefresh component only for a scroller outside AppShell, inside `<ScrollChromeProvider scrollRef={ref}>`.
+
+## Verify
+
+- Tab → tab keeps the tab bar still and slides the page; tab → detail moves the whole tab group, bar included; detail → detail swaps the page.
+- Back returns to the kept screen with its scroll position and state (no refetch flash, no reset form).
+- Tabs show the tab bar; full-screen details do not.
+- The back button works after in-app navigation, with browser back/forward, and after a direct visit or reload (it replaces with `fallback`). Loading and error states keep a usable back button.
+- Sheets close from the close button and by dragging; pinned bars stay; a floating back button hides on scroll down.
+- Each detail works on direct visit or reload, on in-app navigation from a list, and on in-app navigation without list data.
+
+## Comwit Template projects
+
+Projects created with `npm create comwit` ship a one-time `app-setup` skill that installs and places the shell. Use it, before the first app screen, when the user asks for a mobile app, bottom navigation or tab screens; never for an ordinary website, and never in the comwit/template source repository itself. In the template the copied components live in `@/lib/components/ui`, the app section is `src/app/(app)`, the tab group is `(top-level)`, and the shell is rendered from `src/services/app/page/layout/client.tsx`.
+
+Requirements, checked by the installer: `@comwit/ui` 0.6.0, `comwit-ui` 0.8.0 and `@ssgoi/react` 7.5.0 or newer, all declared in package.json and installed; comwit.json present; the template's service worker files (`src/app/sw.ts`, `src/app/offline/page.tsx`, `src/lib/components/service-worker-register.tsx`, `scripts/build-service-worker.mjs`) present. The inserted detail-state guide also needs `@comwit/state` 2.7.0 or newer; the installer does not check it. Install anything missing with `--save-exact` first.
+
+1. Read `src/app/.ai.md`, `src/services/page.ai.md`, `src/services/state.ai.md` and the existing `src/app/(app)` layout and routes.
+
+2. Choose 2–5 tabs from the product brief. Ask only if missing product information prevents a reasonable choice. Write them to `.agents/state/app-setup-tabs.json`: `href` a unique static path (`/` or lowercase segments such as `/search`), `label` nonempty, `icon` an export of `@comwit/ui/icons` without the `Icon` suffix (House, Search, UserRound; list: https://library.comwit.io/ui/llms/icons.txt). The first tab's `href` becomes the PWA `start_url`.
+
+```json
+[
+  { "href": "/", "label": "Home", "icon": "House" },
+  { "href": "/search", "label": "Search", "icon": "Search" }
+]
+```
+
+3. Write the PWA options to `.agents/state/app-setup-pwa.json`. Allowed keys: `name`, `shortName` (defaults to `name`), `description`, `backgroundColor` and `themeColor` (six-digit hex, default `#ffffff`), `icon`.
+
+```json
+{ "name": "Gather", "shortName": "Gather", "description": "Collect memories together", "backgroundColor": "#ffffff", "themeColor": "#ffffff" }
+```
+
+`icon` is an existing local logo file (PNG, SVG …); the installer renders the 192, 512, maskable and Apple PNGs from it with the sharp that Next.js ships. Without `icon` the bundled Comwit symbol is installed. Supply `icon` when the product has its own logo; never redraw the default or substitute a generic mark. Without `--pwa` the installer uses placeholder values and adds a review item to set `PWA_CONFIG` in `src/lib/pwa/config.ts`.
+
+4. Run the installer from the project root, first as a dry run, then for real:
+
+```bash
+node .agents/skills/app-setup/scripts/setup.mjs --tabs .agents/state/app-setup-tabs.json --pwa .agents/state/app-setup-pwa.json --dry-run
+node .agents/skills/app-setup/scripts/setup.mjs --tabs .agents/state/app-setup-tabs.json --pwa .agents/state/app-setup-pwa.json
+```
+
+It runs `comwit-ui add app-shell app-group-layout app-screen bottom-sheet button --no-install` (existing files are kept, dependencies untouched), then writes: `src/services/app/page/layout/app-tabs.ts` (`APP_TABS`, `APP_TAB_PATHS`), `<AppShell tabs={APP_TABS} top={<PwaInstallBanner />}>` in `layout/client.tsx` (keeping the user hydration), `<TabShell>` in `(top-level)/layout.tsx`, `<AppGroupLayout>` in `(detail)/layout.tsx` and `(entry)/layout.tsx`, the PWA install banner, `tests/app-boundaries.test.mjs` with a `test:app` script added to `validate`, `src/lib/pwa/`, `src/app/manifest.ts`, the PWA metadata, viewport and install-capture script in `src/app/(app)/layout.tsx`, the icons in `public/pwa/`, and the "Mobile App" sections appended to the three `.ai.md` guides. When `/` is a tab it moves `src/app/(app)/page.tsx` to `(top-level)/page.tsx`. It never overwrites a customized file; reruns skip identical work. It prints JSON with `components`, `writes`, `moves` and `review`. Resolve every `review` item, even when the command exits 0.
+
+5. Implement the requested tabs and detail flows with the product's domain data (mock repositories are fine), following the inserted guides: "Mobile App Route Groups" in `src/app/.ai.md`, "Mobile App Detail UI" in `src/services/page.ai.md` and "Mobile App Detail State" in `src/services/state.ai.md`. For mobile details they replace the general detail examples above them; keep the service-root auth hydration. Every page renders AppScreen or DetailScreen, every group or persistent layout AppGroupLayout. Installing the shell or writing guides alone is not completion: the requested routes, queries and shared detail UI must be connected.
+
+6. Keep the boundary test exact. `tests/app-boundaries.test.mjs` follows each `src/app/(app)` route file's default export through its JSX and imports: pages must reach AppScreen or DetailScreen, layouts AppGroupLayout, the `(app)` layout neither, `@ssgoi/react` is imported only under `src/lib/components/ui/` and `src/services/app/`, `<Ssgoi>`/`SsgoiPageBoundary` are rendered only under `src/lib/components/ui/`, and no keyed boundary is used. Exceptions go in its commented lists with a reason: `PAGE_EXCEPTIONS` (redirect-only pages, `@modal` intercepts, workspace panes), `SCREEN_LAYOUTS` (persistent layouts that render AppScreen themselves), `LAYOUT_EXCEPTIONS` (the `(app)` layout, pass-through layouts such as an auth guard). The lists must be exact in both directions.
+
+7. Validate: `pnpm run validate` (typecheck, lint and `test:app`). After moving routes, run `pnpm exec next typegen` if route types are stale. Run `pnpm run sw:build` and check the manifest, icons and metadata. Keep the template's service worker as it is: never add a cache name with the app version and never clear `comwit-*` caches from app code. Check the flows in "Verify" above and the detail checks in the inserted guides; browser checks are the user's, so report which route navigation, scroll chrome, menu focus and PWA installation behavior you could not test. Do not deploy to test.
+
+8. Make sure the three inserted guide sections describe the setup you built, then remove the skill:
+
+```bash
+node .agents/scripts/cleanup-skill.mjs app-setup
+```
+
+It removes `.agents/skills/app-setup/` and `.claude/skills/app-setup/` together; never delete only one. Keep the installed files and guides, continue with the remaining product features, and do not recreate the skill.

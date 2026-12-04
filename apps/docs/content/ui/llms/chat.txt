@@ -1,0 +1,14 @@
+# Comwit UI: chat screens
+
+Read this when building a conversation screen: messaging between people, or an AI assistant that streams answers. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Install
+
+{{catalog:messaging}}
+
+{{doc:installation#chat}}
+
+{{example:chat:Assistant}}
+
+- Inside the mobile app shell, put the chat in a page's AppScreen: https://library.comwit.io/ui/llms/mobile.txt
+- Default composer and list text comes from lib/ui-text.ts (`uiText.chat`).
