@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Copy, useCopy } from '@/i18n/copy'
 
 import * as React from 'react'
+import Link from 'next/link'
 import { ChevronDownIcon, Code2Icon } from '@comwit/ui/icons'
 import { Button } from '@comwit/ui-templates/button'
 import {
@@ -35,12 +36,16 @@ function humanize(name: string) {
   return words.map((w, i) => (i === 0 ? w : w.toLowerCase())).join(' ')
 }
 
-/** Use an exhibit when available; otherwise render the spec's gallery story. */
-function Preview({ name }: { name: string }) {
+type Feature = Component['features'][number]
+
+/** Use an exhibit when available; otherwise render the spec's gallery story, or the one a feature names. */
+function Preview({ name, story }: { name: string; story?: string }) {
   const Exhibit = EXHIBITS[name]
-  if (Exhibit) return <Exhibit />
+  if (Exhibit && !story) return <Exhibit />
   const examples = EXAMPLES[name] ?? []
-  const example = examples.find((e) => e.gallery) ?? examples[0]
+  const example = story
+    ? examples.find((e) => e.name === story)
+    : (examples.find((e) => e.gallery) ?? examples[0])
   if (!example) return null
   return <example.Render />
 }
@@ -96,7 +101,16 @@ function CodeButton({ name, className }: { name: string; className?: string }) {
 /**
  * One row per item: name on the left, live exhibit on the right. Separate vertical positions let sidebar selections align each item to the top.
  */
-function ItemInfo({ component: c, sticky }: { component: Component; sticky?: boolean }) {
+function ItemInfo({
+  component: c,
+  feature,
+  sticky,
+}: {
+  component: Component
+  feature?: Feature
+  sticky?: boolean
+}) {
+  const id = feature?.id ?? c.name
   return (
     <div
       className={cn(
@@ -106,10 +120,21 @@ function ItemInfo({ component: c, sticky }: { component: Component; sticky?: boo
       )}
     >
       <div className="min-w-0">
-        <h3 id={`${c.name}-title`} className="text-title-sm text-foreground">
-          <Copy text={c.title} />
+        <h3 id={`${id}-title`} className="text-title-sm text-foreground">
+          <Copy text={feature?.title ?? c.title} />
         </h3>
-        <Credits component={c} className="mt-1" />
+        {feature ? (
+          c.guide && (
+            <Link
+              href={`${c.guide}#${feature.id}`}
+              className="mt-1 inline-block text-caption font-medium text-soft-foreground underline decoration-border underline-offset-[3px] transition-colors duration-fast hover:text-primary hover:decoration-primary"
+            >
+              <Copy text="Guide" />
+            </Link>
+          )
+        ) : (
+          <Credits component={c} className="mt-1" />
+        )}
       </div>
       <CodeButton name={c.name} className="md:mt-2 md:-ml-3" />
     </div>
@@ -118,17 +143,18 @@ function ItemInfo({ component: c, sticky }: { component: Component; sticky?: boo
 
 const ROW = 'grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8'
 
-/** Exhibit row: name plus a phone, panel, or card on a gray stage. */
-function GalleryCard({ component: c }: { component: Component }) {
+/** Exhibit row: name plus a phone, panel, or card on a gray stage. A feature row shows one story of its component. */
+function GalleryCard({ component: c, feature }: { component: Component; feature?: Feature }) {
   const tall = c.exhibit === 'phone'
+  const id = feature?.id ?? c.name
   return (
     <article
-      id={c.name}
+      id={id}
       data-gallery-item
-      aria-labelledby={`${c.name}-title`}
+      aria-labelledby={`${id}-title`}
       className={cn(ROW, 'border-t border-border py-8')}
     >
-      <ItemInfo component={c} sticky={tall} />
+      <ItemInfo component={c} feature={feature} sticky={tall} />
       <div
         data-gallery-stage="card"
         className={cn(
@@ -142,7 +168,7 @@ function GalleryCard({ component: c }: { component: Component }) {
         )}
       >
         <div className={cn('flex w-full justify-center', c.exhibit === 'card' && 'max-w-xl')}>
-          <Preview name={c.name} />
+          <Preview name={c.name} story={feature?.story} />
         </div>
       </div>
     </article>
@@ -303,7 +329,12 @@ export function Gallery() {
                 g.specimen ? (
                   <SpecimenRow key={c.name} component={c} />
                 ) : (
-                  <GalleryCard key={c.name} component={c} />
+                  <React.Fragment key={c.name}>
+                    <GalleryCard component={c} />
+                    {c.features.map((feature) => (
+                      <GalleryCard key={feature.id} component={c} feature={feature} />
+                    ))}
+                  </React.Fragment>
                 )
               )}
             </div>
