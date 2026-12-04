@@ -908,6 +908,8 @@
     "example164": "An inline form error. What has to move, the button below, is not a child of Presence, so the collapse preset opens and closes the message's own height and real layout pushes the rest.",
     "example165": "A toast stack built from plain elements: a new notice rises in at the bottom, a dismissed one fades out in place, and the stack closes up.",
     "example166": "An inline confirmation over a scrim. Each is a conditional child with its own transition; reopening while it closes turns the exit around.",
-    "example167": "Two elements can hold one layout id. The panel starts on the card and hides it; when the panel goes, the card comes back from where the panel was."
+    "example167": "Two elements can hold one layout id. The panel starts on the card and hides it; when the panel goes, the card comes back from where the panel was.",
+    "example168": "Physics",
+    "example169": "What moves a child belongs to its transition. A chip arrives on a spring, a wide one on a double spring that eases in, and a removed one speeds away on inertia. The ones that stay close the gap on a double spring."
   }
 }

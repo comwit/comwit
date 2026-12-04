@@ -286,7 +286,7 @@ const flip = {
     │  /                 │    _/                 │         _/
     │ /                  │  _/                   │      __/
   0 ┼/-------------    0 ┼-'-------------     0 ┼---''---------
-     빠르게 출발, 감속     부드럽게 출발, 감속    가속하다가 멈춤
+     fast, then eases     eases in and out      speeds up, then stops
 ```
 
 | 함수                                    | 움직임                                                        | 쓰는 곳             |
@@ -302,9 +302,9 @@ const flip = {
 ```text
 <Presence in={…} out={…} layout layoutPhysics={…}>      useLayoutId(id, { physics })
             │       │               │
-            │       │               └─ 남는 자식과 컨테이너
-            │       └─ fade({ physics }): 나가는 자식
-            └─ fly({ physics }): 들어오는 자식
+            │       │               └─ the children that stay, and the container
+            │       └─ fade({ physics }): the child that leaves
+            └─ fly({ physics }): the child that arrives
 ```
 
 - 트랜지션은 자기 물리를 가집니다. 어울리는 물리가 방향에 따라 다르기 때문입니다.
