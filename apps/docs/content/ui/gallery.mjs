@@ -3,6 +3,7 @@
 // Every template component must appear exactly once (scripts/gen-ui.mjs checks this).
 //
 // Every item gets its own row (name column + stage), so the sidebar can bring any of them to the top.
+// An item's features get rows of their own too; prose guides stay in the sidebar's guide list.
 // exhibit: 'phone' renders inside a device frame, 'wide' fills the stage, default is a card (≤576px).
 
 // Comwit UI curates libraries rather than reinventing them. When a component's npm dependencies
@@ -90,27 +91,25 @@ export const groups = [
     id: 'motion',
     title: 'Motion',
     blurb: 'Things appear, leave and move into place without an animation library.',
-    // The guide this group belongs to. The sidebar lists these sections of it above the group's components.
-    guide: {
-      href: '/ui/docs/motion',
-      sections: [
-        { id: 'appear-and-disappear', title: 'Appear and disappear' },
-        { id: 'lists', title: 'Lists' },
-        { id: 'reorder', title: 'Reorder' },
-        { id: 'layout-switch', title: 'Layout switch' },
-        { id: 'size', title: 'Size' },
-        { id: 'shared-element', title: 'Shared element' },
-        { id: 'presets', title: 'Presets' },
-        { id: 'props', title: 'Props' },
-        { id: 'coming-from-motion', title: 'Coming from Motion' },
-      ],
-    },
     items: [
       {
         name: 'presence',
         title: 'Presence',
         summary:
           'Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.',
+        // One row per feature under the component's own row, each showing one story of its spec.
+        // The ids are the section anchors of the guide, so a row links to /ui/docs/motion#<id>.
+        guide: '/ui/docs/motion',
+        features: [
+          { id: 'appear-and-disappear', title: 'Appear and disappear', story: 'Toggle' },
+          { id: 'undo', title: 'Undo', story: 'Undo' },
+          { id: 'reorder', title: 'Reorder', story: 'Reorder' },
+          { id: 'layout-switch', title: 'Layout switch', story: 'Direction' },
+          { id: 'size', title: 'Size', story: 'Expand' },
+          { id: 'one-at-a-time', title: 'One at a time', story: 'Steps' },
+          { id: 'stagger', title: 'Stagger', story: 'Stagger' },
+          { id: 'shared-element', title: 'Shared element', story: 'Tabs' },
+        ],
       },
     ],
   },

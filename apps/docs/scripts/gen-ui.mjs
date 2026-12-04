@@ -228,9 +228,19 @@ const itemNames = new Set(groups.flatMap((g) => g.items.map((i) => i.name)))
 for (const group of groups)
   if (itemNames.has(group.id))
     throw new Error(`gallery group id "${group.id}" collides with a component anchor`)
+const anchors = new Set([...itemNames, ...groups.map((g) => g.id)])
 for (const group of groups) {
   for (const item of group.items) {
     const spec = specsByName[item.name]
+    for (const feature of item.features ?? []) {
+      if (anchors.has(feature.id))
+        throw new Error(`gallery feature id "${feature.id}" collides with another anchor`)
+      anchors.add(feature.id)
+      if (!spec?.stories.some((s) => s.name === feature.story))
+        throw new Error(
+          `gallery feature "${feature.id}": ${item.name} has no story "${feature.story}"`
+        )
+    }
     const reg = registryOf(item.name)
     const stories = spec?.stories ?? []
     const galleryIndex = Math.max(
@@ -264,6 +274,8 @@ for (const group of groups) {
       ],
       source: reg.source,
       galleryIndex,
+      ...(item.guide ? { guide: item.guide } : null),
+      features: item.features ?? [],
       examples: stories.map((s) => ({
         name: s.name,
         ...(s.description ? { description: s.description } : {}),
@@ -335,6 +347,10 @@ export type Component = {
   credits: { label: string; href: string }[]
   source: string
   galleryIndex: number
+  /** The prose guide whose sections share the feature ids. */
+  guide?: string
+  /** Rows under the component's own row, each showing one story. */
+  features: { id: string; title: string; story: string }[]
   examples: ExampleMeta[]
 }
 export type Group = {
@@ -343,8 +359,6 @@ export type Group = {
   blurb: string
   specimen: boolean
   items: string[]
-  /** The guide page this group belongs to, and the sections of it the sidebar lists. */
-  guide?: { href: string; sections: { id: string; title: string }[] }
 }
 /** value/dark resolve aliases such as var(--ink) to actual values. raw preserves the original declaration. */
 export type TokenDef = {
@@ -364,7 +378,6 @@ export const groups: Group[] = ${JSON.stringify(
       blurb: g.blurb,
       specimen: Boolean(g.specimen),
       items: g.items.map((i) => i.name),
-      ...(g.guide ? { guide: g.guide } : null),
     })),
     null,
     2

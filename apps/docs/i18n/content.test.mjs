@@ -134,7 +134,11 @@ test('every gallery summary, example title and description has translated copy',
     for (const text of [
       group.title,
       group.blurb,
-      ...group.items.flatMap((item) => [item.title, item.summary]),
+      ...group.items.flatMap((item) => [
+        item.title,
+        item.summary,
+        ...(item.features ?? []).map((feature) => feature.title),
+      ]),
     ]) {
       assert.ok(messages.has(text), `Missing catalog translation: ${text}`)
     }
