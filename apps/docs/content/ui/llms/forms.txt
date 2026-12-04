@@ -1,0 +1,42 @@
+# Comwit UI: forms, pickers, selection controls and tables
+
+Read this when building a form or settings screen, picking dates, times or months, filtering or switching views, or showing paginated rows. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Choose
+
+- A labelled field with helper text and an error: TextField around Input or Textarea. Inside react-hook-form: Form, FormField, FormItem, FormLabel, FormControl, FormMessage.
+- Pick one of a fixed list: Select. Type to filter a list: Autocomplete. One of a few visible options: RadioGroup, or SegmentedControl for switching views and filters.
+- Several toggles: Checkbox, Switch (immediate on/off), Chip (filters and removable tags).
+- Dates: DatePicker (`YYYY-MM-DD`), TimePicker (`HH:mm`, 24h), MonthPicker (`YYYY-MM`) all take `value` and `onChange(string)`. Calendar shows a calendar inline (single dates and ranges).
+- Pages of results: Pager (numbers from `page` and `totalPages`), Pagination (composable links), DataTable (server pagination with skeleton rows).
+
+## Rules
+
+- DatePicker, TimePicker and MonthPicker open a glass popover on desktop and `popup.sheet` on phones: mount overlay-kit's `OverlayProvider` once (https://library.comwit.io/ui/llms/setup.txt). Their labels and display locale default to lib/ui-text.ts; `locale` and `labels` (TimePicker: `title`) override them per field.
+- Input and Textarea mark IME composition (Korean, Japanese) with `data-composing="true"`; while it is set, `onChange` can carry unfinished characters, so run value transforms and validation after composition ends.
+
+## Fields, forms and tables
+
+{{catalog:forms}}
+
+{{example:form:Validation}}
+
+{{example:text-field}}
+
+DataTable takes `data` in the shape of a Comwit State query: `{ data: { items, total, page, limit, totalPages }, isLoading, isFetching, isSuccess, isError, error }`, plus `columns` (TanStack `ColumnDef`) and `onPageChange(page)`.
+
+{{example:data-table}}
+
+## Pickers
+
+{{catalog:pickers}}
+
+{{example:date-picker}}
+
+## Selection controls
+
+{{catalog:selection}}
+
+{{example:segmented-control}}
+
+Basic inputs (input, input-group, textarea, label, switch) are in https://library.comwit.io/ui/llms/components.txt. Rich text: https://library.comwit.io/ui/llms/editor.txt

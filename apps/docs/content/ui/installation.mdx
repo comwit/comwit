@@ -61,7 +61,7 @@ For an app with bottom tabs and full-screen details, `comwit-ui add app-shell ap
 
 `bar="tab" | "back" | "sheet"` picks the app bar. Omit it for a screen that owns its top edge: no app bar, no safe-area spacing, only the boundary.
 
-Tab paths (`tabs[].href`) keep the tab bar and slide sideways in tab order; every other route drills in and takes the bar with it. Pass `transitions={appTransitions(tabPaths, { transitions: [...] })}` from `page-transition` to add sheet or zoom rules on top of that default. The Next.js variant reads each layout's selected segments, so an intercepted `@modal` route keeps the tab underneath; the React Router and TanStack Router variants use the pathname; the generic one takes `path` and `onNavigate`. Nothing in the shell is a black box: the copied `app-shell.tsx` is the composition, and the frame width, background and refresh dial are yours to restyle.
+Tab paths (`tabs[].href`) keep the tab bar and slide sideways in tab order; every other route drills in and takes the bar with it. Pass `transitions={appTransitions(tabPaths, { transitions: [...] })}` from `page-transition` to add sheet or zoom rules on top of that default. An intercepted `@modal` route opens over the current tab page, which stays in place. The router variants read the route from your router; the generic one takes `path` and `onNavigate`. Nothing in the shell is a black box: the copied `app-shell.tsx` is the composition, and the frame width, background and refresh dial are yours to restyle.
 
 ## Page transitions
 
@@ -102,7 +102,11 @@ These boundaries are unkeyed, built on SSGOI's `SsgoiPageBoundary`. With `cacheC
 
 Without a router, use the keyed `PageBoundary`. It takes `path` directly, so a `useState` value works, which is how the [gallery](/ui/components#page-transition) demos drill, sheet and hero. When the key changes, the engine keeps the detached node, lays it `position: absolute` over the new page and animates both. Don't mix keyed and unkeyed boundaries in the same region.
 
+{/* llms:skip */}
+
 Upgrading from 0.7: `AppScreen` without `bar` no longer renders a tab bar, so add `bar="tab"`. The router `RouteBoundary` no longer takes `routeKey`, `resolve` or `path`. Version 0.8 requires `@ssgoi/react` `^7.5.0`.
+
+{/* /llms:skip */}
 
 `PageTransition` lays a layout-only shell (`flex min-h-dvh flex-col`); inside your own scroller pass `className="min-h-full"`. The scroller holds everything else, the way a native app shell is built: it anchors the leaving page (`relative`), contains its stacking (`z-0`) and clips it sideways (`overflow-x-clip`). Give your scroller `relative z-0 overflow-x-clip overflow-y-auto` and put `PageTransition` at its top, or put `relative z-0 overflow-x-clip` on `body` when the document scrolls. Keep any element with its own overflow out of the path between the scroller and a sticky bottom nav, and keep the scroller a stacking context; either one makes iOS Safari reposition the nav late while it scrolls, so it jitters. Use `clip`, never `overflow-x-hidden`, which would turn that element into a scroll container. Give every page a background; `PageBoundary` is `min-h-full` by default so a short page stays as tall as the shell while it leaves and its sticky bars do not ride up. The app bar belongs to the page, inside the boundary, so it moves with the page; `AppScreen` does this.
 

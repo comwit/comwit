@@ -1,0 +1,99 @@
+# Comwit UI: install and set up
+
+Read this when adding Comwit UI to a project, installing or updating components, changing where copied files go, or changing the language of default component text. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Set up
+
+Start with a React project using Tailwind CSS v4. In Next.js, use the App Router.
+
+```bash
+npx comwit-ui@latest init
+npx comwit-ui@latest add button dialog input
+```
+
+`init` creates `comwit.json`, adds the token stylesheet, and installs the base dependencies. `add` copies the requested components and their local dependencies into your project.
+
+Files go where your `@/` import alias points. When `tsconfig.json` maps `"@/*"` to `"./src/*"`, `init` records `"srcDir": "src"` in `comwit.json`, so `components/ui` lands in `src/components/ui`. Change the folders with `aliases` (`ui`, `lib`, and optionally `utils` for the `cn()` file, for example `"lib/utils/cn"` when `lib/utils/` already holds other helpers).
+
+## CLI reference
+
+```bash
+npx comwit-ui@latest init [--locale en|ko] [--css <path>] [--overwrite] [--dry] [--no-install]
+npx comwit-ui@latest add <name...> [--router nextjs|react-router|tanstack-router|generic] [--locale en|ko] [--overwrite] [--dry] [--no-install]
+npx comwit-ui@latest list
+```
+
+- init writes comwit.json, writes comwit-tokens.css next to the global CSS file and imports it right after that file's leading @import lines, then installs @comwit/ui, class-variance-authority, clsx, tailwind-merge and tw-animate-css. The CSS file is the first of app/globals.css, src/app/globals.css, src/index.css, styles/globals.css that exists (or --css). If none exists, add `@import "tailwindcss";`, `@import "tw-animate-css";` and `@import "./comwit-tokens.css";` to your global CSS yourself.
+- add requires comwit.json. It copies each item and everything it imports, rewrites the imports to your aliases, and installs only npm packages that package.json does not declare yet, with the package manager of your lockfile (pnpm, yarn, bun, else npm).
+- app-shell, tab-bar and route-boundary have router variants, chosen from package.json: next → nextjs, @tanstack/react-router → tanstack-router, react-router or react-router-dom → react-router, otherwise generic.
+- use-mobile and use-scroll-chrome are not files: import useMobile, useMobileDevice, ScrollChromeProvider and useScrollChrome from @comwit/ui.
+
+comwit.json (the Comwit Template's, as an example of custom aliases):
+
+```json
+{
+  "aliases": { "ui": "lib/components/ui", "lib": "lib", "hooks": "lib/hooks", "utils": "lib/utils/cn" },
+  "css": "src/app/globals.css",
+  "importAlias": "@/",
+  "srcDir": "src",
+  "locale": "ko"
+}
+```
+
+With these aliases, `@/components/ui/button` in any guide or gallery example is `@/lib/components/ui/button` in that project.
+
+## Language
+
+Default text that components show or announce (placeholders, button labels, screen-reader names) and the date locale of the pickers live in one copied file, `lib/ui-text.ts`. Run `init --locale ko` (or set `"locale": "ko"` in `comwit.json`) to install the Korean version. Edit the file to change the wording everywhere; a component's `labels`, `placeholder` or `title` prop still overrides it for one screen. To switch an existing project, change the locale and run `add ui-text --overwrite`.
+
+## Use a component
+
+```tsx
+'use client'
+
+import { Button } from '@/components/ui/button'
+
+export default function SaveButton() {
+  return <Button onClick={() => console.log('Saved')}>Save</Button>
+}
+```
+
+The copied files belong to your project. `@comwit/ui` supplies the underlying behavior, including the app-shell hooks: `ScrollChromeProvider` and `useScrollChrome` (the scroll intent the app bar and bottom nav share) and `useMobile` come from `@comwit/ui`, not from copied files. You do not need to install `@comwit/ui-templates` separately for this workflow.
+
+## Providers
+
+For imperative dialogs/sheets, mount `OverlayProvider` from [overlay-kit](https://overlay-kit.slash.page) once in a client provider. For toast notifications, install `toast` with the CLI, mount the copied `Toaster` component once and call its `toast()`; it renders a glass toast through [Sonner](https://sonner.emilkowal.ski). Ordinary buttons and inputs need neither provider.
+
+```tsx
+'use client'
+
+import { OverlayProvider } from 'overlay-kit'
+import { Toaster } from '@/components/ui/toast'
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <OverlayProvider>
+      {children}
+      <Toaster />
+    </OverlayProvider>
+  )
+}
+```
+
+`npx comwit-ui@latest add toast popup` installs both files and overlay-kit and sonner. The date, time and month pickers open popup.sheet on phones, so they need OverlayProvider too.
+
+## Fonts and global CSS
+
+- Set the --font-pretendard variable on <html> (for example with next/font/local), or components fall back to the system font.
+- Keep your own global element rules inside @layer base.
+- For iOS safe areas, the page needs `viewport-fit=cover` (Next.js: `export const viewport = { viewportFit: 'cover' }` in a layout).
+
+## Customize
+
+Edit the installed component files, or override the CSS variables in your stylesheet. See [Tokens & theming](https://library.comwit.io/ui/theming).
+
+The CLI preserves existing files. Use `--overwrite` only when you want to replace your local changes. `--dry` previews operations; `--no-install` skips installing npm dependencies.
+
+To take a newer version of an edited component, commit first, run `add <name> --overwrite`, review the diff and re-apply your edits.
+
+Tokens and theming: https://library.comwit.io/ui/llms/theming.txt

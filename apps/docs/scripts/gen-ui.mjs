@@ -381,27 +381,255 @@ export const byName: Record<string, Component> = Object.fromEntries(components.m
 `
 )
 
-/* 8. public/ui/llms.txt: installation and purpose catalog. Detailed usage belongs in the installation guide and copied sources. */
-const catalogText = groups
-  .map((g) => {
-    const lines = components
-      .filter((c) => c.group === g.id)
-      .map((c) => {
-        const from =
-          c.importFrom === `@/components/ui/${c.name}` ? '' : ` Import from ${c.importFrom}.`
-        const built = c.credits.length
-          ? ` Built on ${c.credits.map((cr) => cr.label).join(' and ')}.`
-          : ''
-        return `- ${c.name}: ${c.summary}${from}${built}`
-      })
-    return [`### ${g.title}`, g.blurb, ...lines].join('\n')
+/*
+ * 8. Agent guides. content/ui/llms-template.txt becomes the index, public/ui/llms.txt; every
+ * content/ui/llms/<topic>.txt becomes public/ui/llms/<topic>.txt. Templates hold only agent rules;
+ * anything the human docs, the gallery, the registry, the tokens or the icon set already say is
+ * pulled in through these placeholders, so it has one place to edit:
+ *   {{components}}                  index catalog: every gallery group with its guide URL
+ *   {{catalog:<group>}}             install/import/dependency entries for a gallery group
+ *   {{item:<name>}}                 the same entry for one registry item (gallery or not)
+ *   {{example:<name>[:<story>]}}    a gallery example's code (the gallery story by default)
+ *   {{doc:<slug>[#<heading-id>]}}   content/ui/<slug>.mdx, whole or one ## section
+ *   {{tokens}} {{utilities}} {{icons}} {{registry}}
+ * In the MDX, {/* llms:skip *\/} … {/* /llms:skip *\/} keeps a passage out of the agent guides.
+ */
+const SITE = 'https://library.comwit.io'
+const guideUrl = (topic) => `${SITE}/ui/llms/${topic}.txt`
+const llmsSourceDir = join(docsRoot, 'content', 'ui', 'llms')
+const llmsOutDir = join(docsRoot, 'public', 'ui', 'llms')
+const topics = readdirSync(llmsSourceDir)
+  .filter((f) => f.endsWith('.txt'))
+  .sort()
+  .map((f) => ({
+    topic: f.replace(/\.txt$/, ''),
+    text: readFileSync(join(llmsSourceDir, f), 'utf8'),
+  }))
+const indexTemplate = readFileSync(join(docsRoot, 'content', 'ui', 'llms-template.txt'), 'utf8')
+
+// A group's guide is every topic that lists its catalog.
+const groupGuides = {}
+for (const { topic, text } of topics)
+  for (const m of text.matchAll(/\{\{catalog:([\w-]+)\}\}/g)) (groupGuides[m[1]] ??= []).push(topic)
+for (const g of groups)
+  if (!groupGuides[g.id]) console.warn(`  ⚠ Gallery group without an agent guide: ${g.id}`)
+for (const { topic } of topics)
+  if (!indexTemplate.includes(guideUrl(topic)))
+    console.warn(`  ⚠ Agent guide not linked from llms-template.txt: ${topic}`)
+
+const registryCache = {}
+function registryItem(name) {
+  if (!(name in registryCache)) {
+    const p = join(registryDir, `${name}.json`)
+    if (!existsSync(p)) throw new Error(`llms: '${name}' is not in the registry`)
+    registryCache[name] = JSON.parse(readFileSync(p, 'utf8'))
+  }
+  return registryCache[name]
+}
+/** What `comwit-ui add <name>` writes and installs: registry dependencies, recursively. */
+function closure(name) {
+  const seen = new Set()
+  const visit = (n) => {
+    if (seen.has(n)) return
+    seen.add(n)
+    for (const d of registryItem(n).registryDependencies ?? []) visit(d)
+  }
+  visit(name)
+  seen.delete(name)
+  const npm = new Set(registryItem(name).dependencies ?? [])
+  for (const d of seen) for (const p of registryItem(d).dependencies ?? []) npm.add(p)
+  return { items: [...seen].sort(), npm: [...npm].sort() }
+}
+const importPath = (filePath) =>
+  filePath.startsWith('components/ui/')
+    ? `@/components/ui/${filePath.slice('components/ui/'.length).replace(/\.tsx?$/, '')}`
+    : `@/${filePath.replace(/\.tsx?$/, '')}`
+
+function itemEntry(name) {
+  const reg = registryItem(name)
+  const c = components.find((x) => x.name === name)
+  const parts = exportedParts(reg.files[0].content)
+  const { items, npm } = closure(name)
+  const credits = c?.credits.map((cr) => cr.label) ?? []
+  return [
+    `- ${name}${c ? `: ${c.summary}` : ''}`,
+    `  Add: npx comwit-ui@latest add ${name}`,
+    parts.length
+      ? `  Import: import { ${parts.join(', ')} } from '${importPath(reg.files[0].path)}'`
+      : null,
+    reg.variantBy === 'router'
+      ? `  Router variants: ${Object.keys(reg.variants).join(', ')} (detected from package.json; --router to choose).`
+      : null,
+    items.length ? `  Also copies: ${items.join(', ')}.` : null,
+    npm.length ? `  npm: ${npm.join(', ')}.` : null,
+    credits.length ? `  Built on ${credits.join(' and ')}.` : null,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function catalogEntries(groupId) {
+  const group = groups.find((g) => g.id === groupId)
+  if (!group) throw new Error(`llms: unknown gallery group '${groupId}'`)
+  return group.items.map((i) => itemEntry(i.name)).join('\n\n')
+}
+
+function exampleCode(spec) {
+  const [name, story] = spec.split(':')
+  const c = components.find((x) => x.name === name)
+  if (!c?.examples.length) throw new Error(`llms: no gallery example for '${name}'`)
+  const ex = story ? c.examples.find((e) => e.name === story) : c.examples[c.galleryIndex]
+  if (!ex) throw new Error(`llms: '${name}' has no example named '${story}'`)
+  return '```tsx\n' + ex.code + '\n```'
+}
+
+const slugify = (heading) =>
+  heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s/g, '-')
+/** An English MDX guide, or one of its ## sections, as plain markdown with absolute links. */
+function docText(spec) {
+  const [slug, section] = spec.split('#')
+  const source = readFileSync(join(docsRoot, 'content', 'ui', `${slug}.mdx`), 'utf8').replace(
+    /^---\n[\s\S]*?\n---\n/,
+    ''
+  )
+  const out = []
+  let fence = false
+  let skip = false
+  let take = !section
+  for (const line of source.split('\n')) {
+    if (/^```/.test(line)) fence = !fence
+    if (!fence) {
+      if (line.trim() === '{/* llms:skip */}') {
+        skip = true
+        continue
+      }
+      if (line.trim() === '{/* /llms:skip */}') {
+        skip = false
+        continue
+      }
+      const heading = /^(#{1,6}) (.+)$/.exec(line)
+      if (heading && section) {
+        if (heading[1].length <= 2) take = heading[1] === '##' && slugify(heading[2]) === section
+      } else if (heading && heading[1] === '#') continue
+      if (/^<Example\b.*\/>$/.test(line.trim())) continue
+    }
+    if (!take || skip) continue
+    out.push(
+      fence
+        ? line
+        : line
+            .replace(/\]\(\/(?!\/)/g, `](${SITE}/`)
+            .replace(/\]\(#/g, `](${SITE}/ui/docs/${slug}#`)
+    )
+  }
+  const text = out
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  if (!text) throw new Error(`llms: '${spec}' matched no MDX content`)
+  return text
+}
+
+function tokenText() {
+  const byGroup = {}
+  for (const t of tokens) (byGroup[t.group] ??= []).push(t)
+  return Object.entries(byGroup)
+    .map(([group, list]) =>
+      [
+        `### ${group}`,
+        ...list.map(
+          (t) =>
+            `- --${t.name}: ${t.raw}${t.dark !== t.value && t.isColor ? ` (dark: ${t.dark})` : ''}`
+        ),
+      ].join('\n')
+    )
+    .join('\n\n')
+}
+
+function utilityText() {
+  const theme = [...css.matchAll(/^@theme\b[^{]*\{([\s\S]*?)^\}/gm)].map((m) => m[1]).join('\n')
+  const names = (prefix) =>
+    [...theme.matchAll(new RegExp(`^\\s*--${prefix}-([a-z0-9-]+?):`, 'gm'))]
+      .map((m) => m[1])
+      .filter((n) => !n.includes('--'))
+  const unique = (list) => [...new Set(list)]
+  const custom = [...css.matchAll(/^@utility ([\w-]+)/gm)].map((m) => m[1])
+  return [
+    `- Colors (bg-, text-, border-, ring-, fill-, stroke-, and the other color utilities): ${unique(names('color')).join(', ')}`,
+    `- Text styles (text-…): ${unique(names('text')).join(', ')}`,
+    `- Radius (rounded-…): ${unique(names('radius')).join(', ')}`,
+    `- Shadows (shadow-…): ${unique(names('shadow')).join(', ')}`,
+    `- Font families (font-…): ${unique(names('font').filter((n) => !n.startsWith('weight-'))).join(', ')}`,
+    `- Font weights (font-…): ${unique(names('font-weight')).join(', ')}`,
+    `- Utilities: ${custom.join(', ')}`,
+  ].join('\n')
+}
+
+function iconText() {
+  const source = readFileSync(
+    join(repoRoot, 'packages', 'ui', 'core', 'src', 'icons', 'index.ts'),
+    'utf8'
+  )
+  const names = [...source.matchAll(/^export const (\w+)Icon = /gm)].map((m) => m[1])
+  if (!names.length) throw new Error('llms: no icons found in @comwit/ui/icons')
+  return `${names.length} icons. Static: <Name>Icon from '@comwit/ui/icons'. Animated: Animated<Name>Icon from '@comwit/ui/icons/animated'.\n\n${names.join(', ')}`
+}
+
+function registryText() {
+  const listed = new Set(groups.flatMap((g) => g.items.map((i) => i.name)))
+  const index = JSON.parse(readFileSync(join(registryDir, 'index.json'), 'utf8'))
+  return index.items
+    .filter((i) => !listed.has(i.name) && i.type !== 'theme')
+    .map((i) => itemEntry(i.name))
+    .join('\n\n')
+}
+
+function catalogIndex() {
+  return groups
+    .map((g) => {
+      const lines = components
+        .filter((c) => c.group === g.id)
+        .map((c) => {
+          const from =
+            c.importFrom === `@/components/ui/${c.name}` ? '' : ` Import from ${c.importFrom}.`
+          const built = c.credits.length
+            ? ` Built on ${c.credits.map((cr) => cr.label).join(' and ')}.`
+            : ''
+          return `- ${c.name}: ${c.summary}${from}${built}`
+        })
+      const guides = (groupGuides[g.id] ?? []).map(guideUrl)
+      return [`### ${g.title}`, g.blurb, ...guides.map((u) => `Read: ${u}`), ...lines].join('\n')
+    })
+    .join('\n\n')
+}
+
+function expand(text, file) {
+  return text.replace(/\{\{([\w-]+)(?::([^}]+))?\}\}/g, (all, kind, arg) => {
+    if (kind === 'components') return catalogIndex()
+    if (kind === 'catalog') return catalogEntries(arg)
+    if (kind === 'item') return itemEntry(arg)
+    if (kind === 'example') return exampleCode(arg)
+    if (kind === 'doc') return docText(arg)
+    if (kind === 'tokens') return tokenText()
+    if (kind === 'utilities') return utilityText()
+    if (kind === 'icons') return iconText()
+    if (kind === 'registry') return registryText()
+    throw new Error(`llms: unknown placeholder ${all} in ${file}`)
   })
-  .join('\n\n')
-const llmsTemplate = readFileSync(join(docsRoot, 'content', 'ui', 'llms-template.txt'), 'utf8')
+}
+
 writeFileSync(
   join(docsRoot, 'public', 'ui', 'llms.txt'),
-  llmsTemplate.replace('{{components}}', catalogText)
+  expand(indexTemplate, 'llms-template.txt')
 )
+rmSync(llmsOutDir, { recursive: true, force: true })
+mkdirSync(llmsOutDir, { recursive: true })
+for (const { topic, text } of topics)
+  writeFileSync(join(llmsOutDir, `${topic}.txt`), expand(text, `llms/${topic}.txt`))
 
 console.log(
   `docs: ${components.length} components in ${groups.length} groups · ${withExamples.length} with live examples · ${tokens.length} tokens`

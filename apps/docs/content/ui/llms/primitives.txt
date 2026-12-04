@@ -1,0 +1,5 @@
+# Comwit UI: headless primitives
+
+Read this only when you style everything yourself on @comwit/ui without the copied component files. For the ready-made styled components use the CLI instead: https://library.comwit.io/ui/llms/setup.txt. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+{{doc:primitives}}

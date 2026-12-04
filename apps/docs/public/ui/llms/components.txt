@@ -1,0 +1,188 @@
+# Comwit UI: components and what `add` installs
+
+Read this when choosing a component, or to know what `npx comwit-ui@latest add <name>` copies, exports and installs. Imports use the default aliases; with custom comwit.json aliases the paths follow them (https://library.comwit.io/ui/llms/setup.txt). The copied file is the API reference: read it for parts and props. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Basics
+
+- button: Pill buttons that press in.
+  Add: npx comwit-ui@latest add button
+  Import: import { Button } from '@/components/ui/button'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- badge: Status labels.
+  Add: npx comwit-ui@latest add badge
+  Import: import { Badge } from '@/components/ui/badge'
+  Also copies: utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- input: Single-line text.
+  Add: npx comwit-ui@latest add input
+  Import: import { Input } from '@/components/ui/input'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- input-group: Input with icons or units.
+  Add: npx comwit-ui@latest add input-group
+  Import: import { InputGroup, InputAddon } from '@/components/ui/input-group'
+  Also copies: interaction, utils.
+  npm: clsx, tailwind-merge.
+
+- textarea: Grows with its content.
+  Add: npx comwit-ui@latest add textarea
+  Import: import { Textarea } from '@/components/ui/textarea'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- label: Names a control.
+  Add: npx comwit-ui@latest add label
+  Import: import { Label } from '@/components/ui/label'
+  Also copies: utils.
+  npm: clsx, tailwind-merge.
+
+- switch: On or off, right away.
+  Add: npx comwit-ui@latest add switch
+  Import: import { Switch } from '@/components/ui/switch'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- tabs: Segmented tabs.
+  Add: npx comwit-ui@latest add tabs
+  Import: import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- accordion: Stacked sections that expand.
+  Add: npx comwit-ui@latest add accordion
+  Import: import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- collapsible: Show or hide one region.
+  Add: npx comwit-ui@latest add collapsible
+  Import: import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'
+  npm: @comwit/ui.
+
+- dialog: Modal window.
+  Add: npx comwit-ui@latest add dialog
+  Import: import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+  Also copies: button, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- sheet: Panel from any edge.
+  Add: npx comwit-ui@latest add sheet
+  Import: import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+  Also copies: button, glass, interaction, overlay-motion, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- card: Content container.
+  Add: npx comwit-ui@latest add card
+  Import: import { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent } from '@/components/ui/card'
+  Also copies: utils.
+  npm: clsx, tailwind-merge.
+
+- table: Plain table parts.
+  Add: npx comwit-ui@latest add table
+  Import: import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption } from '@/components/ui/table'
+  Also copies: utils.
+  npm: clsx, tailwind-merge.
+
+- avatar: Image with a fallback.
+  Add: npx comwit-ui@latest add avatar
+  Import: import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+  Also copies: utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- separator: Hairline divider.
+  Add: npx comwit-ui@latest add separator
+  Import: import { Separator } from '@/components/ui/separator'
+  Also copies: utils.
+  npm: clsx, tailwind-merge.
+
+- skeleton: Loading placeholder.
+  Add: npx comwit-ui@latest add skeleton
+  Import: import { Skeleton } from '@/components/ui/skeleton'
+  Also copies: utils.
+  npm: clsx, tailwind-merge.
+
+- pagination: Composable page links.
+  Add: npx comwit-ui@latest add pagination
+  Import: import { Pagination, PaginationContent, PaginationLink, PaginationItem, PaginationPrevious, PaginationNext, PaginationEllipsis } from '@/components/ui/pagination'
+  Also copies: button, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+```tsx
+'use client'
+
+import { ArrowRightIcon, DownloadIcon, Loader2Icon, PlusIcon, SearchIcon, Trash2Icon } from '@comwit/ui/icons'
+import { Button } from '@/components/ui/button'
+
+export default function Example() {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button size="lg">
+          Get started <ArrowRightIcon />
+        </Button>
+        <Button size="lg" variant="secondary">Book a demo</Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button variant="outline">
+          <DownloadIcon /> Export
+        </Button>
+        <Button variant="ghost">Cancel</Button>
+        <Button variant="destructive">
+          <Trash2Icon /> Delete
+        </Button>
+        <Button size="icon" variant="outline" aria-label="Search">
+          <SearchIcon />
+        </Button>
+      </div>
+    </div>
+  )
+}
+```
+
+## Helper files
+
+The CLI copies these when a component imports them; add them by name to use them directly.
+
+- app-group-layout
+  Add: npx comwit-ui@latest add app-group-layout
+  Import: import { AppGroupLayout } from '@/components/ui/app-group-layout'
+  Also copies: page-transition, route-boundary, utils.
+  npm: @ssgoi/react, clsx, tailwind-merge.
+
+- route-boundary
+  Add: npx comwit-ui@latest add route-boundary
+  Import: import { RouteBoundary, RoutePathProvider, routeFramework } from '@/components/ui/route-boundary'
+  Router variants: generic, nextjs, react-router, tanstack-router (detected from package.json; --router to choose).
+  Also copies: page-transition, utils.
+  npm: @ssgoi/react, clsx, tailwind-merge.
+
+- tab-bar
+  Add: npx comwit-ui@latest add tab-bar
+  Import: import { TabBar, renderTabIcon } from '@/components/ui/tab-bar'
+  Router variants: generic, nextjs, react-router, tanstack-router (detected from package.json; --router to choose).
+  Also copies: bottom-nav, button, glass, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- interaction
+  Add: npx comwit-ui@latest add interaction
+  Import: import { focusRing, focusField, focusWithinField, pressable, disabledStyle, invalidField, rippleItemClassName } from '@/lib/interaction'
+
+- overlay-motion
+  Add: npx comwit-ui@latest add overlay-motion
+  Import: import { OverlayMotion } from '@/lib/overlay-motion'
+  npm: @comwit/ui.
+
+- ui-text
+  Add: npx comwit-ui@latest add ui-text
+  Import: import { uiText } from '@/lib/ui-text'
+
+- utils
+  Add: npx comwit-ui@latest add utils
+  Import: import { cn } from '@/lib/utils'
+  npm: clsx, tailwind-merge.
+
+Every other component, with the guide that covers it, is listed in the index: https://library.comwit.io/ui/llms.txt

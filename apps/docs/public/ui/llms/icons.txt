@@ -1,0 +1,25 @@
+# Comwit UI: icons
+
+Read this when a screen needs icons. The Comwit icon set (24px grid) ships inside @comwit/ui, which `npx comwit-ui@latest init` already installs; no other icon library is needed. Static icons are pure SVG and work in Server Components; animated ones carry their own 'use client' boundary. Unused icons tree-shake away. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+```tsx
+import { SearchIcon, CheckIcon } from '@comwit/ui/icons'
+import { AnimatedBellIcon } from '@comwit/ui/icons/animated'
+
+<SearchIcon size={20} />
+<CheckIcon title="Saved" />
+<button data-icon-trigger aria-label="Notifications">
+  <AnimatedBellIcon size={20} />
+</button>
+```
+
+- Props: `size` (default 24), `title`, `className` and any SVG attribute (`strokeWidth` defaults to 1.65; color follows `currentColor`). Icons are decorative unless given a `title` or `aria-label`; label the button when the icon is its only content.
+- Animated icons play a spring gesture: `animateOn="hover"` (default, also on keyboard focus), `"click"`, `"mount"` or `"none"`; change `replayKey` to play it again after an action succeeds.
+- Put `data-icon-trigger` on the enclosing button or link so its whole area plays the icon.
+- Browse names and copy snippets: https://library.comwit.io/ui/icons
+
+## Names
+
+143 icons. Static: <Name>Icon from '@comwit/ui/icons'. Animated: Animated<Name>Icon from '@comwit/ui/icons/animated'.
+
+AlertCircle, AlertTriangle, Archive, ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, ArrowUpRight, BadgeCheck, BarChart3, BatteryFull, Bell, BellRing, Bold, Bookmark, Bot, Briefcase, Building2, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, Circle, Clock, Clock3, CloudUpload, Code2, Coffee, Columns3, Compass, Copy, CreditCard, Crown, Database, Download, ExternalLink, Eye, EyeOff, FileText, Film, Filter, Flag, Folder, FolderGit2, FolderKanban, FolderOpen, FolderPlus, GitBranch, Globe, Globe2, GraduationCap, Heading1, Heading2, Heading3, Heart, History, House, Image, ImagePlus, Inbox, Info, Italic, KeyRound, LayoutDashboard, LayoutGrid, Link2, List, ListOrdered, Loader2, Lock, LockKeyhole, LogIn, LogOut, Mail, MapPin, Maximize2, Megaphone, Menu, MessageCircle, MessageSquare, MessagesSquare, Mic, Minus, MonitorCog, Moon, MoreHorizontal, MoreVertical, Paperclip, Pause, Pencil, PenLine, Phone, Play, Plus, Quote, Redo, RefreshCcw, RefreshCw, Rocket, RotateCcw, Save, Search, SearchX, Send, ServerCog, ServerCrash, Settings, Share, Share2, ShieldCheck, SignalHigh, SlidersHorizontal, Smartphone, Sparkles, Square, SquareKanban, SquareTerminal, Star, Strikethrough, Sun, ThumbsUp, Trash2, Undo, Upload, UserCheck, UserMinus, UserPlus, UserRound, UserRoundCog, Users, Volume2, Wifi, Wrench, X, XCircle, Zap

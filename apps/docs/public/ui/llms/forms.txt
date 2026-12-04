@@ -1,0 +1,279 @@
+# Comwit UI: forms, pickers, selection controls and tables
+
+Read this when building a form or settings screen, picking dates, times or months, filtering or switching views, or showing paginated rows. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Choose
+
+- A labelled field with helper text and an error: TextField around Input or Textarea. Inside react-hook-form: Form, FormField, FormItem, FormLabel, FormControl, FormMessage.
+- Pick one of a fixed list: Select. Type to filter a list: Autocomplete. One of a few visible options: RadioGroup, or SegmentedControl for switching views and filters.
+- Several toggles: Checkbox, Switch (immediate on/off), Chip (filters and removable tags).
+- Dates: DatePicker (`YYYY-MM-DD`), TimePicker (`HH:mm`, 24h), MonthPicker (`YYYY-MM`) all take `value` and `onChange(string)`. Calendar shows a calendar inline (single dates and ranges).
+- Pages of results: Pager (numbers from `page` and `totalPages`), Pagination (composable links), DataTable (server pagination with skeleton rows).
+
+## Rules
+
+- DatePicker, TimePicker and MonthPicker open a glass popover on desktop and `popup.sheet` on phones: mount overlay-kit's `OverlayProvider` once (https://library.comwit.io/ui/llms/setup.txt). Their labels and display locale default to lib/ui-text.ts; `locale` and `labels` (TimePicker: `title`) override them per field.
+- Input and Textarea mark IME composition (Korean, Japanese) with `data-composing="true"`; while it is set, `onChange` can carry unfinished characters, so run value transforms and validation after composition ends.
+
+## Fields, forms and tables
+
+- text-field: Label, helper text and error wired to the control for screen readers.
+  Add: npx comwit-ui@latest add text-field
+  Import: import { TextField } from '@/components/ui/text-field'
+  Also copies: utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- autocomplete: Type to filter, arrow keys to choose.
+  Add: npx comwit-ui@latest add autocomplete
+  Import: import { Autocomplete, AutocompleteItem, AutocompleteSection } from '@/components/ui/autocomplete'
+  Also copies: interaction, ui-text, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- select: Pick one option from a list, with type-ahead and a brand check mark.
+  Add: npx comwit-ui@latest add select
+  Import: import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select'
+  Also copies: interaction, overlay-motion, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- form: react-hook-form fields with accessible messages.
+  Add: npx comwit-ui@latest add form
+  Import: import { useFormField, Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, FormField } from '@/components/ui/form'
+  Also copies: label, utils.
+  npm: @comwit/ui, clsx, react-hook-form, tailwind-merge.
+  Built on React Hook Form.
+
+- data-table: Server pagination with skeleton rows and a quiet refetch badge. The height never jumps.
+  Add: npx comwit-ui@latest add data-table
+  Import: import { DataTable } from '@/components/ui/data-table'
+  Also copies: button, interaction, table, ui-text, utils.
+  npm: @comwit/ui, @tanstack/react-table, class-variance-authority, clsx, tailwind-merge.
+  Built on TanStack Table.
+
+- editor: Rich text on tiptap with a compact toolbar.
+  Add: npx comwit-ui@latest add editor
+  Import: import { Editor } from '@/components/ui/editor'
+  Also copies: button, interaction, separator, ui-text, utils.
+  npm: @comwit/ui, @tiptap/react, class-variance-authority, clsx, tailwind-merge.
+  Built on Tiptap.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { useForm } from 'react-hook-form'
+import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+
+export default function Example() {
+  const form = useForm({ defaultValues: { email: '' } })
+  const [invited, setInvited] = React.useState<string | null>(null)
+  return (
+    <Form {...form}>
+      <form
+        className="grid w-full max-w-sm gap-4"
+        onSubmit={form.handleSubmit((values) => setInvited(values.email))}
+      >
+        <FormField
+          control={form.control}
+          name="email"
+          rules={{
+            required: 'Enter an email address.',
+            pattern: { value: /^[^@\s]+@[^@\s]+\.[^@\s]+$/, message: 'Enter a valid email address.' },
+          }}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Invite a teammate</FormLabel>
+              <FormControl>
+                <Input type="email" placeholder="teammate@company.com" {...field} />
+              </FormControl>
+              <FormDescription>They will get an email with a link to join.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" className="w-fit">Send invite</Button>
+        {invited ? (
+          <p className="text-caption text-muted-foreground">Invite sent to {invited}.</p>
+        ) : null}
+      </form>
+    </Form>
+  )
+}
+```
+
+```tsx
+'use client'
+
+import { TextField } from '@/components/ui/text-field'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+
+export default function Example() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      <TextField label="Display name" helperText="Shown on comments and mentions.">
+        <Input defaultValue="Jordan Lee" />
+      </TextField>
+      <TextField label="Work email" required error="Use your company email address.">
+        <Input type="email" defaultValue="jordan@gmail.com" />
+      </TextField>
+    </div>
+  )
+}
+```
+
+DataTable takes `data` in the shape of a Comwit State query: `{ data: { items, total, page, limit, totalPages }, isLoading, isFetching, isSuccess, isError, error }`, plus `columns` (TanStack `ColumnDef`) and `onPageChange(page)`.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { DownloadIcon } from '@comwit/ui/icons'
+import { DataTable } from '@/components/ui/data-table'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
+export default function Example() {
+  const members = [
+    { name: 'Ava Chen', role: 'Owner' },
+    { name: 'Liam Patel', role: 'Admin' },
+    { name: 'Sofia Rossi', role: 'Editor' },
+    { name: 'Noah Kim', role: 'Editor' },
+    { name: 'Mia Johnson', role: 'Viewer' },
+    { name: 'Ethan Brown', role: 'Viewer' },
+  ]
+  const limit = 3
+  const [page, setPage] = React.useState(1)
+  return (
+    <div className="w-full max-w-md">
+      <DataTable
+        columns={[
+          { accessorKey: 'name', header: 'Name' },
+          { accessorKey: 'role', header: 'Role' },
+        ]}
+        data={{
+          data: {
+            items: members.slice((page - 1) * limit, page * limit),
+            page,
+            limit,
+            total: members.length,
+            totalPages: Math.ceil(members.length / limit),
+          },
+          isLoading: false,
+          isFetching: false,
+          isSuccess: true,
+          isError: false,
+          error: null,
+        }}
+        onPageChange={setPage}
+      />
+    </div>
+  )
+}
+```
+
+## Pickers
+
+- date-picker: YYYY-MM-DD in, YYYY-MM-DD out. Min, max and any locale.
+  Add: npx comwit-ui@latest add date-picker
+  Import: import { DatePicker } from '@/components/ui/date-picker'
+  Also copies: bottom-sheet, button, dialog, glass, interaction, overlay-motion, popover, popup, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, overlay-kit, tailwind-merge.
+
+- time-picker: Slot list that scrolls to the selected time.
+  Add: npx comwit-ui@latest add time-picker
+  Import: import { TimePicker } from '@/components/ui/time-picker'
+  Also copies: bottom-sheet, button, dialog, glass, interaction, overlay-motion, popover, popup, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, overlay-kit, tailwind-merge.
+
+- month-picker: Year pages of twelve months for billing periods and reports.
+  Add: npx comwit-ui@latest add month-picker
+  Import: import { MonthPicker } from '@/components/ui/month-picker'
+  Also copies: bottom-sheet, button, dialog, glass, interaction, overlay-motion, popover, popup, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, overlay-kit, tailwind-merge.
+
+- calendar: Inline calendar for single dates and ranges.
+  Add: npx comwit-ui@latest add calendar
+  Import: import { Calendar } from '@/components/ui/calendar'
+  Also copies: button, interaction, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, react-day-picker, tailwind-merge.
+  Built on React DayPicker.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { DatePicker } from '@/components/ui/date-picker'
+
+export default function Example() {
+  const [value, setValue] = React.useState('2026-09-25')
+  return (
+    <div className="w-64">
+      <DatePicker value={value} onChange={setValue} />
+    </div>
+  )
+}
+```
+
+## Selection controls
+
+- segmented-control: A white pill on a sunken track for switching views and filters.
+  Add: npx comwit-ui@latest add segmented-control
+  Import: import { SegmentedControl } from '@/components/ui/segmented-control'
+  Also copies: interaction, utils.
+  npm: class-variance-authority, clsx, tailwind-merge.
+
+- chip: Filters and tags with a ripple, a selected state and an optional remove button.
+  Add: npx comwit-ui@latest add chip
+  Import: import { Chip } from '@/components/ui/chip'
+  Also copies: interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
+
+- checkbox: The check draws itself in. A soft halo follows hover and press.
+  Add: npx comwit-ui@latest add checkbox
+  Import: import { Checkbox } from '@/components/ui/checkbox'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- radio-group: The dot pops in on a spring, with arrow-key navigation.
+  Add: npx comwit-ui@latest add radio-group
+  Import: import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+  Also copies: interaction, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+- pager: Numbered pages from just page and totalPages.
+  Add: npx comwit-ui@latest add pager
+  Import: import { Pager } from '@/components/ui/pager'
+  Also copies: interaction, ui-text, utils.
+  npm: @comwit/ui, clsx, tailwind-merge.
+
+```tsx
+'use client'
+
+import * as React from 'react'
+import { Columns3Icon, ListIcon } from '@comwit/ui/icons'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+
+export default function Example() {
+  const [status, setStatus] = React.useState<string | null>('open')
+  return (
+    <SegmentedControl
+      aria-label="Filter by status"
+      size="md"
+      value={status}
+      onValueChange={setStatus}
+      options={[
+        { label: 'All', value: null },
+        { label: 'Open', value: 'open', count: 12 },
+        { label: 'In review', value: 'review', count: 4 },
+        { label: 'Closed', value: 'closed' },
+      ]}
+    />
+  )
+}
+```
+
+Basic inputs (input, input-group, textarea, label, switch) are in https://library.comwit.io/ui/llms/components.txt. Rich text: https://library.comwit.io/ui/llms/editor.txt

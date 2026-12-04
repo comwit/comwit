@@ -1,0 +1,179 @@
+# Comwit UI: tokens and theming
+
+Read this when changing colors, dark mode, type, radius, shadows, spacing, page gutters or layering, or when styling your own markup to match the components. Index of all guides: https://library.comwit.io/ui/llms.txt
+
+## Rules
+
+- `init` writes comwit-tokens.css (the token contract) and imports it from your global CSS. Override the variables after that import, in `:root` and `.dark`; components read utilities, never literal values, so no component edits are needed.
+- Change the primitive layer (the literal values) and leave the semantic tokens as aliases of it. Pair every surface color X with its text color X-foreground.
+- Dark mode is the `.dark` class on an ancestor (usually `<html>`): it switches the token values, `dark:` variants and `color-scheme` together.
+- In markup, use the utilities below (`bg-primary`, `text-muted-foreground`, `rounded-card`, `text-title-md`, `px-gutter`, `z-appbar` …), never hardcoded colors, and merge classes with `cn()` from lib/utils. When you add a utility name to the tokens, register it in lib/utils.ts too, or `cn()` drops it.
+- Give page content its side margins with `px-gutter` (the --page-gutter token, safe-area aware) so it lines up with the phone toasts.
+- Try token changes live: https://library.comwit.io/ui/theming
+
+## Utilities
+
+- Colors (bg-, text-, border-, ring-, fill-, stroke-, and the other color utilities): background, foreground, card, card-foreground, popover, popover-foreground, primary, primary-foreground, primary-strong, primary-ink, primary-surface, secondary, secondary-foreground, muted, muted-foreground, soft-foreground, subtle-foreground, disabled-foreground, accent, accent-foreground, selected, skeleton, switch-thumb, border, border-strong, input, ring, overlay, surface-glass, success, success-foreground, success-surface, success-surface-foreground, success-border, warning, warning-foreground, warning-surface, warning-surface-foreground, warning-border, destructive, destructive-foreground, destructive-strong, destructive-surface, destructive-surface-foreground, destructive-border, info, info-foreground, info-surface, info-surface-foreground, info-border
+- Text styles (text-…): display-xl, display-lg, display-md, display-sm, title-lg, title-md, title-sm, body, body-sm, label, caption, micro
+- Radius (rounded-…): control, card, sheet, pill, none, xs, sm, md, lg, xl, 2xl, 3xl, full
+- Shadows (shadow-…): xs, sm, md, lg, xl, raised, card, card-hover, message, panel
+- Font families (font-…): sans, mono, display
+- Font weights (font-…): normal, medium, semibold, bold
+- Utilities: duration-instant, duration-fast, duration-base, duration-slow, duration-slower, z-raised, z-sticky, z-appbar, z-dropdown, z-overlay, z-modal, z-toast, opacity-disabled, opacity-disabled-content, scale-press, scale-press-thumb, min-w-menu, w-picker, max-w-picker, h-appbar, h-bottom-nav, px-gutter, pl-gutter, pr-gutter, mx-gutter, ring-focus, ring-field, ring-offset-focus, state-hover-layer, state-selected-layer
+
+## Tokens
+
+Default values; `var(--x)` values are aliases. Colors show their dark value when it differs.
+
+### Palette
+- --canvas: #ffffff (dark: #161618)
+- --canvas-raised: #ffffff (dark: #1e1f22)
+- --canvas-overlay: #ffffff (dark: #26272b)
+- --surface-subtle: #f4f5f7 (dark: #26272b)
+- --fill: #e9ebef (dark: #2f3035)
+- --fill-strong: #dfe2e7 (dark: #3a3b41)
+- --ink: #0a0a0a (dark: #f4f4f7)
+- --ink-soft: #484848 (dark: #b6b7c0)
+- --ink-muted: #6b6b6b (dark: #a1a2ab)
+- --ink-subtle: #9ca3af (dark: #8b8c94)
+- --ink-disabled: #999999 (dark: #6a6b74)
+- --brand: #3182f6
+- --brand-foreground: #ffffff
+- --brand-strong: #1b64da
+- --brand-ink: #0b2e6b (dark: #b9d4ff)
+- --brand-surface: #eff5ff (dark: #0c273f)
+- --line: #e8e8e5 (dark: #45464d)
+- --line-strong: #d8dade (dark: #8b8c94)
+
+### Status
+- --success: #30a46c
+- --success-foreground: #ffffff
+- --success-surface: #e6f6eb (dark: #10261b)
+- --success-surface-foreground: #1c7549 (dark: #63d69b)
+- --success-border: #8eceaa (dark: #3f9169)
+- --warning: #f76b15
+- --warning-foreground: #431407
+- --warning-surface: #ffefd6 (dark: #2a1804)
+- --warning-surface-foreground: #b54500 (dark: #ffb066)
+- --warning-border: #f5ae73 (dark: #ad6c33)
+- --destructive: #e5484d
+- --destructive-foreground: #ffffff
+- --destructive-strong: #c62a2f
+- --destructive-surface: #feebec (dark: #2a1416)
+- --destructive-surface-foreground: #c62a2f (dark: #ff9ea0)
+- --destructive-border: #f4a9aa (dark: #b85557)
+- --info: #0090ff
+- --info-foreground: #ffffff
+- --info-surface: #e6f4fe (dark: #0c273f)
+- --info-surface-foreground: #0b68ba (dark: #7cc0ff)
+- --info-border: #8ec8f6 (dark: #4278b0)
+
+### Glass
+- --glass-tint: rgb( 233 235 239 ) (dark: rgb(38 39 43))
+- --glass-opacity: 0.38
+- --glass-veil: #ffffff (dark: #1e1f22)
+- --glass-edge: rgba(255, 255, 255, 0.55) (dark: rgba(255, 255, 255, 0.1))
+- --glass-sheen: rgba(255, 255, 255, 0.9) (dark: rgba(255, 255, 255, 0.14))
+- --glass-glow: rgba(255, 255, 255, 0.42) (dark: rgba(255, 255, 255, 0.06))
+- --glass-shade: rgba(10, 10, 10, 0.08) (dark: rgba(0, 0, 0, 0.3))
+- --glass-shadow: 0 2px 4px rgba(16, 24, 40, 0.09), 0 12px 28px rgba(16, 24, 40, 0.12)
+- --glass-panel-tint: rgb(240 241 243) (dark: rgb(48 49 52))
+- --glass-panel-opacity: 0.24
+- --glass-frosted-panel-opacity: 0.78
+- --glass-panel-shadow: 0 8px 28px rgba(16, 24, 40, 0.14)
+
+### Shape
+- --radius: 10px
+- --card-radius: 16px
+- --sheet-radius: 20px
+- --pill-radius: 9999px
+- --radius-scale: 1
+- --border-width: 1px
+- --border-width-strong: 2px
+- --focus-ring-width: 2px
+- --focus-ring-offset: 2px
+- --field-ring-width: 3px
+- --spacing: 0.25rem
+
+### Type
+- --text-scale: 1
+- --tracking-scale: 1
+- --display-font: var(--font-sans)
+- --weight-normal: 400
+- --weight-medium: 500
+- --weight-semibold: 600
+- --weight-bold: 700
+
+### Motion
+- --duration-instant: 75ms
+- --duration-fast: 150ms
+- --duration-base: 200ms
+- --duration-slow: 300ms
+- --duration-slower: 500ms
+- --press-scale: 0.98
+- --press-scale-thumb: 1.1
+- --ripple-opacity: 0.35
+- --state-hover: 0.05
+- --state-selected: 0.1
+- --state-disabled: 0.5
+- --state-disabled-content: 0.4
+
+### Layers
+- --z-raised: 10
+- --z-sticky: 20
+- --z-appbar: 40
+- --z-overlay: 1000
+- --z-modal: 1100
+- --z-dropdown: 1200
+- --z-toast: 1300
+
+### Sizes
+- --page-gutter: 1rem
+- --menu-min-width: 8rem
+- --picker-width: 320px
+- --appbar-height: 56px
+- --bottom-nav-height: 64px
+
+### Elevation
+- --elevation-0: none
+- --elevation-1: 0 1px 2px rgba(16, 24, 40, 0.04)
+- --elevation-2: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px rgba(16, 24, 40, 0.06)
+- --elevation-3: 0 2px 4px rgba(16, 24, 40, 0.06), 0 10px 28px rgba(16, 24, 40, 0.08)
+- --elevation-4: 0 4px 12px rgba(16, 24, 40, 0.1), 0 16px 40px rgba(16, 24, 40, 0.12)
+- --elevation-5: 0 8px 24px rgba(16, 24, 40, 0.12), 0 24px 64px rgba(16, 24, 40, 0.16)
+- --elevation-raised: 0 1px 2px rgba(16, 24, 40, 0.1), 0 1px 3px rgba(16, 24, 40, 0.08)
+- --elevation-message: 0 4px 20px rgba(11, 46, 107, 0.06)
+- --elevation-panel: 0 10px 30px rgba(11, 46, 107, 0.08)
+
+### Semantic
+- --background: var(--canvas) (dark: #161618)
+- --foreground: var(--ink) (dark: #f4f4f7)
+- --card: var(--canvas-raised) (dark: #1e1f22)
+- --card-foreground: var(--ink) (dark: #f4f4f7)
+- --popover: var(--canvas-overlay) (dark: #26272b)
+- --popover-foreground: var(--ink) (dark: #f4f4f7)
+- --primary: var(--brand)
+- --primary-foreground: var(--brand-foreground)
+- --primary-strong: var(--brand-strong)
+- --primary-ink: var(--brand-ink) (dark: #b9d4ff)
+- --primary-surface: var(--brand-surface) (dark: #0c273f)
+- --secondary: var(--surface-subtle) (dark: #26272b)
+- --secondary-foreground: var(--ink) (dark: #f4f4f7)
+- --muted: var(--surface-subtle) (dark: #26272b)
+- --muted-foreground: var(--ink-muted) (dark: #a1a2ab)
+- --soft-foreground: var(--ink-soft) (dark: #b6b7c0)
+- --subtle-foreground: var(--ink-subtle) (dark: #8b8c94)
+- --disabled-foreground: var(--ink-disabled) (dark: #6a6b74)
+- --accent: var(--fill) (dark: #2f3035)
+- --accent-foreground: var(--ink) (dark: #f4f4f7)
+- --selected: var(--fill-strong) (dark: #3a3b41)
+- --skeleton: var(--surface-subtle) (dark: #2f3035)
+- --border: var(--line) (dark: #45464d)
+- --border-strong: var(--line-strong) (dark: #8b8c94)
+- --input: var(--line-strong) (dark: #8b8c94)
+- --ring: var(--brand)
+- --switch-thumb: #ffffff (dark: #f4f4f7)
+- --overlay: rgba(0, 0, 0, 0.5) (dark: rgba(0, 0, 0, 0.72))
+- --surface-glass: rgba(255, 255, 255, 0.72) (dark: rgba(30, 31, 34, 0.72))
+- --shadow-card: var(--elevation-2)
+- --shadow-card-hover: var(--elevation-3)
