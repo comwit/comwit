@@ -1,0 +1,446 @@
+---
+title: 모션과 트랜지션
+---
+
+<a id="motion-and-transitions"></a>
+
+# 모션과 트랜지션
+
+`Presence`는 애니메이션 라이브러리 없이, 직접 만든 콘텐츠에 등장·퇴장·레이아웃 트랜지션을 더합니다. 적분기(기본값은 스프링)가 모든 값을 미리 계산하고 브라우저의 Web Animations API가 재생합니다. `Dialog`, `Sheet`, `Popover` 같은 오버레이는 이미 같은 엔진으로 움직입니다.
+
+```bash
+npx comwit-ui@latest add presence
+```
+
+아래 절 하나가 기능 하나입니다. 복사할 코드 몇 줄과, 같은 것이 실제로 도는 예시가 있습니다.
+
+<a id="appear-and-disappear"></a>
+
+## 나타나고 사라지기
+
+조건부 자식을 감싸고 `key`를 주세요. 나타날 때 `in`을 재생하고, `out`이 끝날 때까지 마운트된 채로 남습니다.
+
+```tsx
+<Presence preset="rise">{open && <p key="hint">Saved to drafts.</p>}</Presence>
+```
+
+<Example story="Toggle" />
+
+<a id="lists"></a>
+
+## 목록
+
+`layout`을 주면 남아 있는 자식이 스프링으로 새 자리에 이동합니다. 컨테이너도 새 크기로 부드럽게 바뀌어, 목록을 감싼 카드와 그 뒤의 콘텐츠가 함께 따라옵니다. 컨테이너에는 `relative`를 주세요.
+
+```tsx
+<div className="relative flex flex-col gap-2">
+  <Presence preset="pop" layout>
+    {tasks.map((task) => (
+      <TaskRow key={task.id} task={task} />
+    ))}
+  </Presence>
+</div>
+```
+
+<Example story="List" />
+
+<a id="undo"></a>
+
+## 실행 취소
+
+나가는 자식은 상태를 가진 채 마운트되어 있습니다. 사라지기 전에 같은 key가 돌아오면 퇴장이 그 자리에서 되돌아옵니다. 따로 할 일은 없습니다. 상태에서 항목을 빼고 다시 넣으면 됩니다.
+
+```tsx
+const remove = (note: Note) => {
+  setNotes((list) => list.filter((item) => item.id !== note.id))
+  setRemoved(note)
+}
+const undo = () => removed && setNotes((list) => [...list, removed])
+```
+
+<Example story="Undo" />
+
+<a id="reorder"></a>
+
+## 순서 바꾸기
+
+배열을 정렬하거나, 필터링하거나, 섞어 보세요. 각 자식이 새 자리로 이동합니다.
+
+```tsx
+<div className="grid grid-cols-3 gap-3">
+  <Presence preset="none" layout>
+    {sorted.map((card) => (
+      <Card key={card.id} card={card} />
+    ))}
+  </Presence>
+</div>
+```
+
+<Example story="Reorder" />
+
+<a id="layout-switch"></a>
+
+## 레이아웃 전환
+
+추가되거나 제거되는 요소는 없습니다. `flex-col`을 `flex-row`로 바꾸거나, 그리드 열 수를 바꾸거나, 스타일이 참조하는 `data-state`를 전환하면 `Presence`가 변화를 감지합니다.
+
+```tsx
+<div className={row ? 'flex flex-row gap-3' : 'flex flex-col gap-3'}>
+  <Presence preset="none" layout>
+    {people.map((person) => (
+      <Avatar key={person.id} person={person} />
+    ))}
+  </Presence>
+</div>
+```
+
+<Example story="Direction" />
+
+<a id="size"></a>
+
+## 크기
+
+`layout`은 자식을 이동시키고 크기는 바로 바뀌게 둡니다. `layout="size"`는 이전 크기에서부터 확대·축소도 합니다. 확대·축소하면 글자가 늘어나므로 텍스트가 없는 상자에만 사용하세요.
+
+```tsx
+<Presence preset="none" layout="size">
+  {tiles.map((tile) => (
+    <button key={tile.id} className={tile.id === wide ? 'col-span-2' : ''} />
+  ))}
+</Presence>
+```
+
+<Example story="Expand" />
+
+<a id="one-at-a-time"></a>
+
+## 한 번에 하나씩
+
+`mode="wait"`는 이전 자식이 사라질 때까지 새 자식을 붙잡아 둡니다. `in`과 `out`은 자식이 들어오거나 나갈 때 읽으므로 현재 방향을 따라갈 수 있습니다.
+
+```tsx
+const offset = forward ? 24 : -24
+
+<Presence mode="wait" in={fly({ x: offset })} out={fly({ x: -offset })}>
+  <Step key={step} step={step} />
+</Presence>
+```
+
+<Example story="Steps" />
+
+<a id="stagger"></a>
+
+## 순차 등장
+
+`stagger`는 같은 변화에서 나타나는 자식 사이의 지연 시간(초)입니다. `initial`을 주면 첫 렌더에서도 `in`을 재생합니다.
+
+```tsx
+<Presence preset="rise" stagger={0.06} initial>
+  {rows.map((row) => (
+    <Row key={row.id} row={row} />
+  ))}
+</Presence>
+```
+
+<Example story="Stagger" />
+
+<a id="shared-element"></a>
+
+## 공유 요소
+
+`useLayoutId`는 하나의 대상을 요소 사이에서 이동시킵니다. 지금 그 대상을 그리는 요소에 ref를 주세요. 다른 요소가 넘겨받으면 이전 요소가 있던 자리에서 출발합니다.
+
+```tsx
+import { useLayoutId } from '@comwit/ui'
+
+const underline = useLayoutId<HTMLSpanElement>('tabs-underline')
+
+{
+  tabs.map((tab) => (
+    <button key={tab} onClick={() => setActive(tab)}>
+      {tab}
+      {tab === active && <span ref={underline} className="underline" />}
+    </button>
+  ))
+}
+```
+
+<Example story="Tabs" />
+
+두 요소가 같은 id를 동시에 가질 수도 있습니다. 각자 훅을 하나씩 씁니다. 카드와 그 카드가 열리는 패널이 그런 경우입니다. 패널은 카드 자리에서 출발하며 카드를 가립니다. 패널이 사라지면 카드가 패널이 있던 자리에서 돌아옵니다. 아직 커지는 중인 다이얼로그 안에서도 경로를 벗어나지 않으며, 모서리 반경도 늘어나지 않습니다.
+
+```tsx
+const card = useLayoutId<HTMLButtonElement>('project-card')
+const panel = useLayoutId<HTMLDivElement>('project-card')
+
+<button ref={card} onClick={() => setOpen(true)} />
+{open && <div ref={panel} onClick={() => setOpen(false)} />}
+```
+
+<Example story="Open" />
+
+id는 전역입니다. 트리의 일부를 `LayoutScope`로 감싸면 그 안에서만 통하는 id가 되어, 같은 컴포넌트의 두 인스턴스가 서로에게 요소를 보내지 않습니다.
+
+<a id="a-block-in-the-flow"></a>
+
+## 흐름 안의 블록 하나
+
+`layout`은 컨테이너 안에 있는 것을 이동시킵니다. 인라인 오류 아래의 버튼처럼 움직여야 할 것이 그 밖에 있다면 `collapse` 프리셋을 사용하세요. 블록 자체의 높이를 열고 닫아서 실제 레이아웃이 나머지를 밀어냅니다. 목록과 그리드에는 `layout`을, 블록 하나에는 `collapse`를 사용하세요. 둘을 함께 쓰도록 만든 것이 아닙니다.
+
+```tsx
+<Input aria-invalid={invalid} value={email} onChange={change} />
+<Presence preset="collapse">
+  {invalid && (
+    <p key="error" role="alert">
+      Enter a complete email address.
+    </p>
+  )}
+</Presence>
+<Button type="submit">Continue</Button>
+```
+
+<Example story="Message" />
+
+<a id="your-own-element-as-the-host"></a>
+
+## 직접 만든 요소를 호스트로
+
+`Presence`는 `display: contents` 래퍼를 렌더링하므로 부모의 flex나 grid가 그대로 자식을 배치합니다. `ul`이거나 `space-y-*`, `divide-*`, `:first-child`로 스타일링한 컨테이너라면 `asChild`로 직접 만든 요소에 얹으세요.
+
+```tsx
+<Presence asChild preset="pop" layout>
+  <ul className="relative grid grid-cols-3 gap-3">
+    {cards.map((card) => (
+      <li key={card.id}>{card.title}</li>
+    ))}
+  </ul>
+</Presence>
+```
+
+<a id="presets"></a>
+
+## 프리셋
+
+`preset`은 트랜지션 한 쌍의 이름입니다. 설치된 `presence.tsx`에 들어 있으며, `PRESETS`를 수정해 조정합니다.
+
+| 프리셋     | 용도                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `fade`     | 불투명도만 바뀝니다. 기본값입니다.                                   |
+| `pop`      | 행, 카드, 칩, 타일. 살짝 튀며 커집니다.                              |
+| `rise`     | 토스트와 배너. 아래에서 제자리로 떠오릅니다.                         |
+| `blur`     | 같은 자리에서 교체되는 콘텐츠.                                       |
+| `collapse` | 인라인 오류처럼 흐름 안에 있는 블록 하나. 자체 높이를 열고 닫습니다. |
+| `none`     | 등장·퇴장 없음. `layout`과 함께 써서 이동만 애니메이션합니다.        |
+
+<a id="your-own-transitions"></a>
+
+## 직접 만드는 트랜지션
+
+`in`과 `out`은 어떤 트랜지션이든 받으며 프리셋보다 우선합니다. `transition`은 둘을 한꺼번에 지정합니다. `@comwit/ui/motion`의 함수로 만듭니다.
+
+```tsx
+import { fade, fly, spring } from '@comwit/ui/motion'
+
+;<Presence
+  in={fly({ y: 12, scale: 0.94, physics: spring({ duration: 0.3, bounce: 0.2 }) })}
+  out={fade()}
+>
+  {open && <Panel key="panel" />}
+</Presence>
+```
+
+| 함수                            | 애니메이션 대상                                   |
+| ------------------------------- | ------------------------------------------------- |
+| `fade({ opacity })`             | 불투명도.                                         |
+| `fly({ x, y, scale, opacity })` | px 단위 오프셋. 시작 scale을 함께 줄 수 있습니다. |
+| `scale({ from, opacity })`      | 요소의 transform-origin을 기준으로 한 scale.      |
+| `blur({ amount, opacity })`     | px 단위 블러 반경.                                |
+| `collapse({ axis, opacity })`   | 요소 자체의 높이 또는 너비, padding, margin, gap. |
+
+모든 함수는 `physics`를 받습니다. 그 트랜지션을 움직이는 것이며, 기본값은 짧은 스프링입니다. [물리](#physics)를 참고하세요.
+
+트랜지션은 `style` 함수를 가진 객체입니다. `style`은 0(없음)에서 1(있음)까지의 `t`를 받아 그 순간의 스타일을 돌려줍니다. `style(1)`은 요소의 평소 모습이어야 합니다. `transform`, `opacity`, `filter`를 사용하세요. 레이아웃 애니메이션은 별개의 `translate`와 `scale` 속성을 쓰므로 한 요소에서 둘이 함께 재생됩니다.
+
+```tsx
+const flip = {
+  style: (t: number) => ({
+    opacity: Math.min(1, Math.max(0, t)),
+    transform: `perspective(600px) rotateX(${(1 - t) * 70}deg)`,
+  }),
+  physics: spring({ duration: 0.4, bounce: 0.25 }),
+}
+
+<Presence transition={flip}>…</Presence>
+```
+
+<a id="physics"></a>
+
+## 물리
+
+값을 움직이는 것은 적분기입니다. 따로 지정하지 않으면 모든 모션은 스프링을 씁니다.
+
+```text
+        spring               doubleSpring              inertia
+  1 ┤     ___------    1 ┤        __-----     1 ┤            /
+    │   /                │      /                │           /
+    │  /                 │    _/                 │         _/
+    │ /                  │  _/                   │      __/
+  0 ┼/-------------    0 ┼-'-------------     0 ┼---''---------
+     fast, then eases     eases in and out      speeds up, then stops
+```
+
+| 함수                                    | 움직임                                                        | 쓰는 곳             |
+| --------------------------------------- | ------------------------------------------------------------- | ------------------- |
+| `spring({ duration, bounce })`          | 감쇠 스프링. `{ stiffness, damping, mass }`도 받습니다.       | 등장, 이동. 기본값. |
+| `doubleSpring({ duration, follower })`  | 스프링을 따라가는 스프링. 부드럽게 출발하고 더 오래 걸립니다. | 이동, 공유 요소.    |
+| `inertia({ acceleration, resistance })` | 저항을 받으며 일정하게 미는 힘. 오버슈트와 감속이 없습니다.   | 퇴장.               |
+
+`duration`은 체감 시간(초), `bounce`는 0~1의 오버슈트입니다. `inertia`의 `acceleration`은 움직이는 값의 단위로 초당 제곱입니다. 트랜지션은 0에서 1까지 움직이므로 30이면 약 0.25초에 도착하고, 레이아웃 이동은 px 단위입니다.
+
+모션마다 물리를 주는 자리가 따로 있습니다.
+
+```text
+<Presence in={…} out={…} layout layoutPhysics={…}>      useLayoutId(id, { physics })
+            │       │               │
+            │       │               └─ the children that stay, and the container
+            │       └─ fade({ physics }): the child that leaves
+            └─ fly({ physics }): the child that arrives
+```
+
+- 트랜지션은 자기 물리를 가집니다. 어울리는 물리가 방향에 따라 다르기 때문입니다.
+- `layoutPhysics`는 그룹 전체에 하나입니다. 남은 자식들이 빈자리를 함께 메우기 때문입니다.
+- 여러 자식 중 하나만 다르게 하려면 `in`이나 `out`에 함수를 줍니다. 자식이 들어오거나 나갈 때 그 자식의 요소를 받아 호출됩니다.
+
+```tsx
+import { doubleSpring, fly, inertia, spring } from '@comwit/ui/motion'
+
+;<Presence
+  in={(element) =>
+    fly({
+      y: 14,
+      physics:
+        element.dataset.kind === 'wide'
+          ? doubleSpring({ duration: 0.35 })
+          : spring({ duration: 0.3, bounce: 0.2 }),
+    })
+  }
+  out={fly({ y: 14, physics: inertia({ acceleration: 30, resistance: 1.5 }) })}
+  layout
+  layoutPhysics={doubleSpring({ duration: 0.25 })}
+>
+  {chips.map((chip) => (
+    <Chip key={chip.id} data-kind={chip.kind} />
+  ))}
+</Presence>
+```
+
+<Example story="Physics" />
+
+도중에 바뀌면 물리가 무엇이든 위치와 속도만 넘겨받습니다. 그래서 나가던 자식이 되돌아오면 있던 자리에서 그 속도로 이어 갑니다.
+
+적분기는 함수 두 개이며, ssgoi와 같은 모양입니다.
+
+```tsx
+import type { Integrator } from '@comwit/ui/motion'
+
+const linear: Integrator = {
+  step: ({ position }, target, dt) => ({
+    position: Math.min(target, position + 4 * dt),
+    velocity: 4,
+  }),
+  isSettled: ({ position }, target) => position >= target,
+}
+```
+
+<a id="know-when-a-child-is-leaving"></a>
+
+## 자식이 나가는 중인지 알기
+
+나가는 자식은 마지막으로 받은 props로 계속 렌더링되며 조작할 수 없게(inert) 됩니다. 그 안에서 `useIsPresent()`는 `false`를 돌려줍니다.
+
+```tsx
+import { useIsPresent } from '@comwit/ui'
+
+function Toast() {
+  const present = useIsPresent()
+  useEffect(() => {
+    if (present) return startAutoDismiss()
+  }, [present])
+}
+```
+
+<a id="props"></a>
+
+## Props
+
+| Prop             | 타입                            | 설명                                                                     |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------------ |
+| `preset`         | `PRESETS`의 이름                | 기본값은 `fade`. 템플릿에만 있습니다.                                    |
+| `in` / `out`     | 트랜지션 또는 `false`           | 프리셋보다 우선합니다. `false`는 한쪽을 끕니다.                          |
+| `transition`     | 트랜지션                        | 양쪽에 같은 트랜지션을 씁니다.                                           |
+| `layout`         | `true` 또는 `"size"`            | 자식을 이동시키고 컨테이너 크기를 보간합니다. `"size"`는 scale도 합니다. |
+| `mode`           | `"sync"` 또는 `"wait"`          | `"wait"`는 나가는 자식이 사라질 때까지 새 자식을 붙잡아 둡니다.          |
+| `stagger`        | 초                              | 함께 나타나는 자식 사이의 지연.                                          |
+| `layoutPhysics`  | 적분기                          | 남는 자식을 움직이는 물리. 기본값은 스프링.                              |
+| `initial`        | boolean                         | 첫 렌더에서도 `in`을 재생합니다.                                         |
+| `asChild`        | boolean                         | 래퍼 대신 유일한 자식 요소를 호스트로 사용합니다.                        |
+| `reducedMotion`  | `"user"`, `"always"`, `"never"` | `"user"`(기본값)는 시스템 설정을 따르며 모든 모션을 생략합니다.          |
+| `onExitComplete` | `() => void`                    | 마지막으로 나가던 자식의 퇴장이 끝나면 호출됩니다.                       |
+
+<a id="coming-from-motion"></a>
+
+## Motion에서 넘어올 때
+
+| Motion                           | 여기서는                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------ |
+| `<AnimatePresence>`              | `<Presence>`. 자식에 `motion.` 컴포넌트가 필요 없습니다                              |
+| `initial={false}`                | 기본값입니다. 첫 자식도 애니메이션하려면 `initial`을 주세요                          |
+| `mode="wait"`                    | `mode="wait"`. 자식 수에 제한이 없습니다                                             |
+| `mode="popLayout"`               | `layout`. 커스텀 컴포넌트가 ref를 전달하지 않아도 됩니다                             |
+| `custom`                         | 필요 없습니다. `in`과 `out`을 자식이 들어오거나 나갈 때 읽습니다                     |
+| `onExitComplete`, `useIsPresent` | 같습니다                                                                             |
+| 자식마다 `layout`                | `Presence`에 `layout="size"`                                                         |
+| `layout="position"`              | `layout`                                                                             |
+| `layoutDependency`               | 필요 없습니다. 클래스·속성·크기·자식 목록 변화를 감지합니다                          |
+| `layoutScroll`, `layoutRoot`     | 필요 없습니다. 스크롤과 transform이 걸린 조상의 영향을 받지 않습니다                 |
+| `LayoutGroup`                    | 함께 움직이는 용도로는 대부분 필요 없습니다. id 네임스페이스는 `LayoutScope`         |
+| `layoutId`                       | `useLayoutId(id)`. 이동·scale을 하고 모서리 반경을 유지하며, 크로스페이드는 없습니다 |
+| `<MotionConfig reducedMotion>`   | `reducedMotion`                                                                      |
+| `staggerChildren`                | `stagger`                                                                            |
+
+다른 점: 컨테이너의 실제 너비와 높이를 애니메이션하므로 그 뒤의 콘텐츠가 다시 배치됩니다. 레이아웃 변화가 꼭 렌더에서 나올 필요가 없습니다. 다른 곳에서 바꾼 클래스나 `data-state`, 리사이즈도 감지합니다. 기본 `layout`은 이동만 하므로 글자가 늘어나지 않습니다. 자식 자체의 `translate`와 `scale`은 이동 중에도 유지됩니다. 중간에 끊긴 이동은 그때의 속도로 이어 갑니다. 자식이 `motion.` 컴포넌트일 필요가 없습니다.
+
+지원하지 않는 것: `propagate`, `safeToRemove`를 직접 부르는 `usePresence`, 트리 어디에나 둘 수 있는 개별 요소의 `layout`, 직계 자식보다 깊은 요소의 퇴장 애니메이션, scale된 자식 안쪽 내용의 왜곡 상쇄, 공유 요소의 크로스페이드, 이징 곡선을 쓰는 트윈, 놓는 속도에서 감속하는 관성, variants, 제스처와 드래그.
+
+<a id="what-to-know"></a>
+
+## 알아 둘 점
+
+- `Presence`는 자식이 ref를 받을 수 있으면(`<li>` 같은 요소, `forwardRef` 컴포넌트, `ref`를 넘겨주는 React 19 함수 컴포넌트) ref로, 아니면 요소가 놓인 순서로 자식의 DOM 요소를 찾습니다. 어떤 요소가 어느 key의 것인지 알 수 없을 때에도 그 자식은 퇴장을 재생하지만, 상태가 없는 분리된 요소로 재생합니다. 요소에 `data-presence-key`를 붙이면 직접 지정할 수 있습니다.
+- 나가는 자식은 조작할 수 없는(inert) 상태이므로, 그 안에 있던 포커스는 돌아와도 복원되지 않습니다.
+- `Presence` 자체가 언마운트되면 자식은 퇴장을 재생하지 않고 함께 사라집니다.
+- `:last-child`, `* + *` 같은 선택자는 빠지는 자식도 셉니다. 간격에는 `gap`을 쓰는 편이 좋습니다.
+- 표의 행은 흐름에서 뺄 수 없으므로 `layout`에 맞지 않습니다.
+- `layout`은 자식 자체의 `translate`와 `scale`에 더해지므로, 이동하는 동안에도 Tailwind의 `translate-*`, `scale-*` 유틸리티가 그대로 적용됩니다. sticky와 fixed 자식은 이동시키지 않습니다.
+- 같은 컨테이너의 다른 자식도 스프링으로 함께 이동하지만, 등장·퇴장은 하지 않습니다.
+- 스스로 크기가 바뀌는 자식(스트리밍 텍스트, 카드 안에서 열리는 섹션)은 스프링 없이 이웃을 바로 밀어냅니다. 창이나 드래그 중인 분할선처럼 컨테이너 크기가 연속으로 바뀔 때도 마찬가지입니다.
+- 숨겨진(`display: none`) 트리 안에서는 아무것도 애니메이션하지 않습니다.
+
+<a id="without-react"></a>
+
+## React 없이
+
+`@comwit/ui/motion`은 엔진만 따로 담은 서브패스입니다. React도, 의존성도 없습니다.
+
+```ts
+import { createMotionGroup, fade, fly } from '@comwit/ui/motion'
+
+const group = createMotionGroup(list, { in: fly({ y: 12 }), out: fade(), layout: true })
+
+list.append(item) // springs in
+item.remove() // stays until `out` has played; the others move into its place
+
+group.destroy()
+```
+
+`animate(element, { physics, from, to, velocity, frame })`는 요소 하나에 모션 하나를 재생하고 `sample()`을 돌려줍니다. `sample()`로 현재 값과 속도를 읽으면 다음 애니메이션이 거기서부터 이어 갑니다. `shareLayout(element, id)`는 `useLayoutId`가 호출하는 함수입니다.

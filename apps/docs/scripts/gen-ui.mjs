@@ -343,6 +343,8 @@ export type Group = {
   blurb: string
   specimen: boolean
   items: string[]
+  /** The guide page this group belongs to, and the sections of it the sidebar lists. */
+  guide?: { href: string; sections: { id: string; title: string }[] }
 }
 /** value/dark resolve aliases such as var(--ink) to actual values. raw preserves the original declaration. */
 export type TokenDef = {
@@ -362,6 +364,7 @@ export const groups: Group[] = ${JSON.stringify(
       blurb: g.blurb,
       specimen: Boolean(g.specimen),
       items: g.items.map((i) => i.name),
+      ...(g.guide ? { guide: g.guide } : null),
     })),
     null,
     2

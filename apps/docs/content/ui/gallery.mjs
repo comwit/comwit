@@ -87,6 +87,34 @@ export const groups = [
     ],
   },
   {
+    id: 'motion',
+    title: 'Motion',
+    blurb: 'Things appear, leave and move into place without an animation library.',
+    // The guide this group belongs to. The sidebar lists these sections of it above the group's components.
+    guide: {
+      href: '/ui/docs/motion',
+      sections: [
+        { id: 'appear-and-disappear', title: 'Appear and disappear' },
+        { id: 'lists', title: 'Lists' },
+        { id: 'reorder', title: 'Reorder' },
+        { id: 'layout-switch', title: 'Layout switch' },
+        { id: 'size', title: 'Size' },
+        { id: 'shared-element', title: 'Shared element' },
+        { id: 'presets', title: 'Presets' },
+        { id: 'props', title: 'Props' },
+        { id: 'coming-from-motion', title: 'Coming from Motion' },
+      ],
+    },
+    items: [
+      {
+        name: 'presence',
+        title: 'Presence',
+        summary:
+          'Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.',
+      },
+    ],
+  },
+  {
     id: 'messaging',
     title: 'Chat',
     blurb:

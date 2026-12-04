@@ -8,8 +8,9 @@ import { notFound } from 'next/navigation'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
+import { Example } from '../../_components/guide-example'
 
-const slugs = ['installation', 'primitives']
+const slugs = ['installation', 'primitives', 'motion']
 export function generateStaticParams() {
   return slugs.map((slug) => ({ slug }))
 }
@@ -32,6 +33,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
     <article className="ui-guide prose max-w-none">
       <MDXRemote
         source={read(slug, await getLocale()).content}
+        components={{ Example }}
         options={{
           mdxOptions: {
             remarkPlugins: [remarkGfm, remarkStableAnchors],

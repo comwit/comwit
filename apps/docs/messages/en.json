@@ -714,7 +714,28 @@
     "templateShopFoundation": "Products · orders · payments",
     "templateShopDescription": "A storefront with products, inventory, orders and admin screens.",
     "templateAll": "All templates",
-    "templateChoose": "Choose a template"
+    "templateChoose": "Choose a template",
+    "gallery112": "Things appear, leave and move into place without an animation library.",
+    "gallery113": "Presence",
+    "gallery114": "Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.",
+    "gallery115": "Motion",
+    "gallery116": "Appear and disappear",
+    "gallery117": "Lists",
+    "gallery118": "Layout switch",
+    "gallery119": "Shared element",
+    "gallery120": "Presets",
+    "gallery121": "Props",
+    "gallery122": "Coming from Motion",
+    "dynamic167": "Motion and transitions",
+    "polish126": "Toggle",
+    "polish127": "Undo",
+    "polish128": "Reorder",
+    "polish129": "Direction",
+    "polish130": "Expand",
+    "polish131": "Steps",
+    "polish132": "Stagger",
+    "polish133": "Message",
+    "polish134": "Open"
   },
   "Locale": {
     "switch": "Switch to Korean"
@@ -874,6 +895,21 @@
     "example151": "Repeat one row shape for a loading list.",
     "example152": "Composable links you lay out yourself. Here the current page is kept in React.useState.",
     "example153": "Static markup for server-rendered lists: point each href at its page. isActive marks the current one.",
-    "example154": "Only previous and next, with the position in between. Good for feeds and mobile."
+    "example154": "Only previous and next, with the position in between. Good for feeds and mobile.",
+    "example155": "Add and remove rows. With layout the rows below move up, the footer under them follows, and the card closes around them.",
+    "example156": "The smallest case: one conditional child. It plays in when it appears and plays out before it is unmounted.",
+    "example157": "A leaving child stays mounted. Type in a row, remove it, and undo before it has gone: the exit turns around and the text is still there.",
+    "example158": "Change the order of the array and each child travels to its new slot. Nothing enters or leaves.",
+    "example159": "Nothing is added or removed: the container switches between a column and a row. Presence notices the class change, moves the children, and springs the container to its new shape.",
+    "example160": "layout=\"size\" also scales children from their old size. Use it for boxes without text; text stretches while it plays.",
+    "example161": "mode=\"wait\" holds the new child back until the old one has gone. in and out are read when a child arrives or leaves, so they follow the direction without it being passed to the child.",
+    "example162": "stagger delays each child that appears in the same change, so a list fills in one row after another.",
+    "example163": "useLayoutId moves one thing between elements. The underline is rendered by whichever tab is active, and travels from the old tab to the new one.",
+    "example164": "An inline form error. What has to move, the button below, is not a child of Presence, so the collapse preset opens and closes the message's own height and real layout pushes the rest.",
+    "example165": "A toast stack built from plain elements: a new notice rises in at the bottom, a dismissed one fades out in place, and the stack closes up.",
+    "example166": "An inline confirmation over a scrim. Each is a conditional child with its own transition; reopening while it closes turns the exit around.",
+    "example167": "Two elements can hold one layout id. The panel starts on the card and hides it; when the panel goes, the card comes back from where the panel was.",
+    "example168": "Physics",
+    "example169": "What moves a child belongs to its transition. A chip arrives on a spring, a wide one on a double spring that eases in, and a removed one speeds away on inertia. The ones that stay close the gap on a double spring."
   }
 }
