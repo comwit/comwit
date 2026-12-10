@@ -106,13 +106,15 @@ Without a router, use the keyed `PageBoundary`. It takes `path` directly, so a `
 
 Upgrading from 0.7: `AppScreen` without `bar` no longer renders a tab bar, so add `bar="tab"`. The router `RouteBoundary` no longer takes `routeKey`, `resolve` or `path`. Version 0.8 requires `@ssgoi/react` `^7.5.0`.
 
+Upgrading to SSGOI 8: the templates now require `@ssgoi/react` `^8.0.0`. In a copied `page-transition.tsx`, change `axis({ type: 'x', feel: 'snappy' })` to `axis({ type: 'x', variant: 'snappy' })`; the rest of the shell already uses the 8.0 interface. For your own rules, follow the [SSGOI 8 migration guide](https://ssgoi.dev/docs/migration-v8).
+
 {/* /llms:skip */}
 
 `PageTransition` lays a layout-only shell (`flex min-h-dvh flex-col`); inside your own scroller pass `className="min-h-full"`. The scroller holds everything else, the way a native app shell is built: it anchors the leaving page (`relative`), contains its stacking (`z-0`) and clips it sideways (`overflow-x-clip`). Give your scroller `relative z-0 overflow-x-clip overflow-y-auto` and put `PageTransition` at its top, or put `relative z-0 overflow-x-clip` on `body` when the document scrolls. Keep any element with its own overflow out of the path between the scroller and a sticky bottom nav, and keep the scroller a stacking context; either one makes iOS Safari reposition the nav late while it scrolls, so it jitters. Use `clip`, never `overflow-x-hidden`, which would turn that element into a scroll container. Give every page a background; `PageBoundary` is `min-h-full` by default so a short page stays as tall as the shell while it leaves and its sticky bars do not ride up. The app bar belongs to the page, inside the boundary, so it moves with the page; `AppScreen` does this.
 
 The leaving page is laid `position: absolute` at the top of its nearest positioned ancestor, so if you ever put chrome above a boundary, give that boundary a `relative` parent or it jumps up by the chrome's height.
 
-`hero()` carries one element between two pages: give it `data-hero-exit-key={id}` where you leave and `data-hero-enter-key={id}` where you arrive, plus `data-hero-radius` (the corner radius in px) on both ends so the corners morph with the box. Rules, every preset, persistent layouts, scroll restoration and troubleshooting are documented by [SSGOI](https://ssgoi.dev/llms.txt), the engine behind it; the config shape is identical, only the component names differ.
+`hero()` carries one element between two pages: give it `data-hero-exit-key={id}` where you leave and `data-hero-enter-key={id}` where you arrive, and the corners morph from each element's CSS `border-radius`. `data-hero-radius` (px, in `border-radius` shorthand such as `16` or `16 16 0 0`) states the corners yourself. Rules, every preset, persistent layouts, scroll restoration and troubleshooting are documented by [SSGOI](https://ssgoi.dev/llms.txt), the engine behind it; the config shape is identical, only the component names differ.
 
 ## Bottom sheet
 

@@ -118,11 +118,13 @@ CLI는 `package.json`을 읽어 Next.js, React Router, TanStack Router용 `route
 
 0.7에서 업그레이드할 때: `bar` 없는 `AppScreen`은 더 이상 탭 바를 렌더링하지 않으므로 `bar="tab"`을 추가하세요. 라우터용 `RouteBoundary`는 `routeKey`, `resolve`, `path`를 더 이상 받지 않습니다. 0.8에는 `@ssgoi/react` `^7.5.0`이 필요합니다.
 
+SSGOI 8로 업그레이드할 때: 템플릿은 이제 `@ssgoi/react` `^8.0.0`이 필요합니다. 복사한 `page-transition.tsx`에서 `axis({ type: 'x', feel: 'snappy' })`를 `axis({ type: 'x', variant: 'snappy' })`로 바꾸세요. 셸의 나머지는 이미 8.0 인터페이스를 사용합니다. 직접 작성한 규칙은 [SSGOI 8 마이그레이션 가이드](https://ssgoi.dev/docs/migration-v8)를 따르세요.
+
 `PageTransition`은 레이아웃 전용 셸(`flex min-h-dvh flex-col`)을 배치합니다. 자체 스크롤러 안에서는 `className="min-h-full"`을 전달하세요. 네이티브 앱 셸처럼 나머지는 스크롤러가 담당합니다. 퇴장 페이지의 기준점(`relative`), 쌓임 범위(`z-0`), 가로 잘림(`overflow-x-clip`)을 제공합니다. 스크롤러에 `relative z-0 overflow-x-clip overflow-y-auto`를 주고 맨 위에 `PageTransition`을 두세요. 문서가 스크롤된다면 `body`에 `relative z-0 overflow-x-clip`을 설정하세요. 스크롤러와 sticky 하단 내비게이션 사이에 자체 overflow가 있는 요소를 두지 말고 스크롤러를 쌓임 맥락으로 유지하세요. 이를 어기면 iOS Safari가 스크롤 중 내비게이션 위치를 늦게 바꾸어 흔들립니다. 요소를 스크롤 컨테이너로 만드는 `overflow-x-hidden` 대신 `clip`을 사용하세요. 모든 페이지에 배경을 지정하세요. `PageBoundary`는 기본 `min-h-full`이므로 짧은 페이지도 퇴장 중 셸 높이를 유지하고 sticky 바가 위로 올라가지 않습니다. 앱 바는 경계 안의 페이지에 속해야 페이지와 함께 이동하며, `AppScreen`이 이를 처리합니다.
 
 퇴장 페이지는 가장 가까운 위치 기준 조상의 맨 위에 `position: absolute`로 배치됩니다. 경계 위에 UI 바를 둔다면 경계에 `relative` 부모를 지정하세요. 그렇지 않으면 바 높이만큼 위로 튑니다.
 
-`hero()`는 두 페이지 사이에 요소 하나를 연결합니다. 떠나는 위치에 `data-hero-exit-key={id}`, 도착 위치에 `data-hero-enter-key={id}`를 지정하고 양쪽에 `data-hero-radius`(px 단위 모서리 반경)를 지정하면 상자와 모서리가 함께 변합니다. 규칙, 모든 프리셋, 유지되는 레이아웃, 스크롤 복원, 문제 해결은 기반 엔진인 [SSGOI](https://ssgoi.dev/llms.txt) 문서에 있습니다. 설정 구조는 같고 컴포넌트 이름만 다릅니다.
+`hero()`는 두 페이지 사이에 요소 하나를 연결합니다. 떠나는 위치에 `data-hero-exit-key={id}`, 도착 위치에 `data-hero-enter-key={id}`를 지정하면 모서리는 각 요소의 CSS `border-radius`를 읽어 함께 변합니다. `data-hero-radius`(px, `16`이나 `16 16 0 0` 같은 `border-radius` 단축 표기)로 모서리를 직접 지정할 수도 있습니다. 규칙, 모든 프리셋, 유지되는 레이아웃, 스크롤 복원, 문제 해결은 기반 엔진인 [SSGOI](https://ssgoi.dev/llms.txt) 문서에 있습니다. 설정 구조는 같고 컴포넌트 이름만 다릅니다.
 
 <a id="bottom-sheet"></a>
 
