@@ -1,30 +1,64 @@
-# Comwit UI: rich text editor
+# Comwit UI: markdown editors and viewer
 
-Read this when a screen needs rich text input. Index of all guides: https://library.comwit.io/ui/llms.txt
+Read this when a screen needs rich text input or shows text written in one. Index of all guides: https://library.comwit.io/ui/llms.txt
 
-- editor: Rich text on tiptap with a compact toolbar.
-  Add: npx comwit-ui@latest add editor
-  Import: import { Editor } from '@/components/ui/editor'
-  Also copies: button, interaction, separator, ui-text, utils.
-  npm: @comwit/ui, @tiptap/react, class-variance-authority, clsx, tailwind-merge.
-  Built on Tiptap.
+## Choose
+
+Every editor reads and writes a markdown string, so the stored format does not change when you switch editors. Install only the item you use; each brings its own engine.
+
+- ToolbarEditor: a formatting toolbar. Comments, posts and form fields where people expect buttons.
+- MarkdownEditor: the same Tiptap editor without a toolbar; markdown shortcuts format as you type. Compact inputs and people who know markdown.
+- BlockEditor: Milkdown Crepe blocks with a / menu, drag handles, tables, code, math, image and file blocks and @ mentions. Long documents and notes.
+- MarkdownViewer: renders saved markdown read-only, in the editors' typography. Use it wherever content is only shown; it works in server components.
+
+## Rules
+
+- The three editors share their props (EditorCommonProps from @comwit/ui/editor) and their ref (EditorHandle: getMarkdown(), getHTML(), save(), focus()). Read the copied file for the rest: ToolbarEditor's toolbar; BlockEditor's features, slashItems, mentions, onFileUpload, imageMaxWidth and attachment.
+- defaultValue is read on mount; remount with key to load another document. value applies newer markdown from outside only while nothing is unsaved. onChange runs after user input only.
+- onSave turns on autosave: it runs saveDelay ms (800) after typing stops, retries saveRetry times (3), and one save runs at a time. onSaveStatusChange reports 'saved', 'dirty', 'saving' or 'error'; ref.save() saves now and rejects when every retry failed.
+- When onSave returns a string, it is taken as what the server stored, and input typed during the request is merged into it. Return the stored body when the server can change it.
+- draftKey keeps unsaved input in localStorage and restores it on the next mount. Use one key per document, such as `post:${post.id}`. warnOnLeave warns before the page unloads with unsaved input.
+- onImageUpload(file) uploads pasted, dropped and picked images and resolves with a URL or { url, width, height, renditions }; without it images go in by URL. onImageUploadError reports failures. BlockEditor's onFileUpload(file) resolves with a URL and turns other files into attachment cards.
+- MarkdownViewer does not render raw HTML. components replaces how tags render (send internal links through your router's Link); highlight takes a rehype plugin such as rehype-highlight, installed separately.
 
 ```tsx
-'use client'
+<BlockEditor
+  aria-label="Post"
+  defaultValue={post.body}
+  draftKey={`post:${post.id}`}
+  onSave={async (markdown) => (await updatePost(post.id, markdown)).body}
+  onSaveStatusChange={setStatus}
+/>
 
-import * as React from 'react'
-import { Editor } from '@/components/ui/editor'
-
-export default function Example() {
-  return (
-    <div className="w-full max-w-lg">
-      <Editor
-        placeholder="Write an update for your team"
-        value={`<p>The <strong>v2.4</strong> release ships on Friday. Highlights:</p><ul><li>Faster project search</li><li>Dark theme for the editor</li></ul>`}
-      />
-    </div>
-  )
-}
+<MarkdownViewer value={post.body} components={{ a: AppLink }} highlight={rehypeHighlight} />
 ```
 
-Read the copied editor file for its props and toolbar.
+## Components
+
+- toolbar-editor: Markdown in and out, with a formatting toolbar, autosave and image uploads.
+  Add: npx comwit-ui@latest add toolbar-editor
+  Import: import { ToolbarEditor } from '@/components/ui/toolbar-editor'
+  Also copies: button, glass, input, interaction, markdown-styles, overlay-motion, popover, separator, ui-text, utils.
+  npm: @comwit/ui, @tiptap/extension-image, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-placeholder, @tiptap/extension-table, @tiptap/markdown, @tiptap/pm, @tiptap/react, @tiptap/starter-kit, class-variance-authority, clsx, tailwind-merge.
+  Built on Tiptap.
+
+- markdown-editor: The same editor without a toolbar: markdown shortcuts format as you type.
+  Add: npx comwit-ui@latest add markdown-editor
+  Import: import { MarkdownEditor } from '@/components/ui/markdown-editor'
+  Also copies: button, interaction, markdown-styles, ui-text, utils.
+  npm: @comwit/ui, @tiptap/extension-image, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-placeholder, @tiptap/extension-table, @tiptap/markdown, @tiptap/pm, @tiptap/react, @tiptap/starter-kit, class-variance-authority, clsx, tailwind-merge.
+  Built on Tiptap.
+
+- block-editor: Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads.
+  Add: npx comwit-ui@latest add block-editor
+  Import: import { BlockEditor } from '@/components/ui/block-editor'
+  Also copies: button, interaction, markdown-styles, ui-text, utils.
+  npm: @codemirror/language, @comwit/ui, @lezer/highlight, @milkdown/crepe, @milkdown/kit, class-variance-authority, clsx, tailwind-merge.
+  Built on Milkdown.
+
+- markdown-viewer: Renders saved markdown in the editors’ typography, with optional code highlighting.
+  Add: npx comwit-ui@latest add markdown-viewer
+  Import: import { MarkdownViewer } from '@/components/ui/markdown-viewer'
+  Also copies: interaction, markdown-styles, utils.
+  npm: @comwit/ui, clsx, react-markdown, remark-gfm, tailwind-merge.
+  Built on react-markdown.

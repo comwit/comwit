@@ -34,7 +34,7 @@ init creates comwit.json, wires comwit-tokens.css and installs the base dependen
 - Everyday parts (button, badge, input, tabs, accordion, card, table, avatar, skeleton …) and the helper files the CLI copies: https://library.comwit.io/ui/llms/components.txt
 - Colors, dark mode, type scale, radius, shadows, spacing, page gutters, z-index layers: https://library.comwit.io/ui/llms/theming.txt
 - Icons: https://library.comwit.io/ui/llms/icons.txt
-- Rich text editing: https://library.comwit.io/ui/llms/editor.txt
+- Rich text input and display (toolbar, markdown and block editors, autosave, uploads, markdown viewer): https://library.comwit.io/ui/llms/editor.txt
 - Your own styling on the headless engine, without the copied files: https://library.comwit.io/ui/llms/primitives.txt
 
 ## Components
@@ -103,7 +103,10 @@ Read: https://library.comwit.io/ui/llms/forms.txt
 - select: Pick one option from a list, with type-ahead and a brand check mark.
 - form: react-hook-form fields with accessible messages. Built on React Hook Form.
 - data-table: Server pagination with skeleton rows and a quiet refetch badge. The height never jumps. Built on TanStack Table.
-- editor: Rich text on tiptap with a compact toolbar. Built on Tiptap.
+- toolbar-editor: Markdown in and out, with a formatting toolbar, autosave and image uploads. Built on Tiptap.
+- markdown-editor: The same editor without a toolbar: markdown shortcuts format as you type. Built on Tiptap.
+- block-editor: Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads. Built on Milkdown.
+- markdown-viewer: Renders saved markdown in the editors’ typography, with optional code highlighting. Built on react-markdown.
 
 ### Basics
 The everyday parts, styled with the same tokens.
