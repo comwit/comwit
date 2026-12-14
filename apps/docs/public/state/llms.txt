@@ -154,6 +154,11 @@ Opening a detail from the list now paints instantly, and the same
 `.suspend()`; while a seed exists, `.suspend(id)` behaves like `.load(id)` and does not throw a
 promise: it paints the seed and fetches the full detail after commit.
 
+On a detail route that stays mounted while its ID disappears, import `keepPreviousKey` from
+`@comwit/state` (2.8.1+) and use `s.detail.suspend(id ?? keepPreviousKey)`. The same hook keeps
+its committed key during the exit. With no previous key it stays idle. Use the visible item's
+ID for child queries.
+
 ### Client loading with `.load()`
 
 ```tsx

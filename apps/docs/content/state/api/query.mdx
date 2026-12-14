@@ -221,6 +221,12 @@ model's read-only snapshot, or `undefined` until something else has registered i
 initializes, mounts or observes the model. One model per resource remains the recommended design,
 so `state` is normally enough.
 
+`keepPreviousKey` (v2.8.1+) lets a selector read its last committed query key when a route
+parameter disappears. Import it from `@comwit/state` and use
+`s.detail.suspend(id ?? keepPreviousKey)`. Before this hook has committed a key, the result
+is idle with `initialData`. The sentinel starts no request. Passing `undefined` directly still
+selects the undefined key. See the [Next.js example](/state/docs/guide/nextjs#detail-pages-opened-from-a-list).
+
 ## Methods
 
 Inside React selectors, a query exposes `.load(arg?)` and `.suspend(arg?)`. A hook
