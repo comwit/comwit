@@ -181,6 +181,12 @@ return <Product summary={detail.data} reviews={detail.data.reviews} />
 
 실험적: seed 컨텍스트는 다른 모델에 소스가 있는 seed를 위해 `read(model)`도 제공합니다. 예: `read(lounge)?.overview.data?.blogs.find((b) => b.slug === slug)`. 해당 모델의 읽기 전용 스냅샷을 반환하며, 다른 곳에서 그 모델을 등록하기 전에는 `undefined`를 반환합니다. 모델을 초기화하거나 마운트하거나 관찰하지 않습니다. 리소스당 모델 하나가 여전히 권장 설계이므로 보통은 `state`로 충분합니다.
 
+라우트 매개변수가 사라지면 `keepPreviousKey`(v2.8.1 이상)로 같은 훅이 마지막으로 커밋한
+쿼리 키를 유지할 수 있습니다. `@comwit/state`에서 가져와 `s.detail.suspend(id ?? keepPreviousKey)`로
+사용하세요. 이전 키가 없으면 초기 상태의 `initialData`를 반환합니다. 새 요청은 시작하지 않습니다.
+`undefined`를 직접 전달하면 기존과 같이 `undefined` 키를 선택합니다.
+[Next.js 예제](/state/docs/guide/nextjs#detail-pages-opened-from-a-list)를 참고하세요.
+
 <a id="methods"></a>
 
 ## 메서드

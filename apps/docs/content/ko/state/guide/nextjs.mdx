@@ -217,6 +217,25 @@ export function ProductDetail({ id }: { id: string }) {
 
 seed는 `.load()`와 `.suspend()` 모두에서 동작합니다. seed가 있는 동안 `.suspend(id)`는 `.load(id)`처럼 동작하며 promise를 던지지 않습니다. seed를 그리고 커밋 후 전체 상세를 가져옵니다.
 
+뒤로 가는 동안 상세 화면이 사라지기 전에 라우터가 ID를 비울 수 있습니다.
+`@comwit/state` 2.8.1부터 이때 `.suspend()`에 `keepPreviousKey`를 넘기면
+같은 훅이 마지막으로 화면에 표시한 키를 계속 읽습니다. 새 요청을 보내지 않고 진행 중인
+상세 조회 결과도 반영합니다. 새 ID가 들어오면 해당 항목으로 전환하고, 서버가 `null`을
+반환하면 항목이 없다고 표시합니다.
+
+```tsx
+import { keepPreviousKey } from '@comwit/state'
+import { useParams } from 'next/navigation'
+
+function ProductScreen() {
+  const { id } = useParams<{ id?: string }>()
+  const detail = useProduct((s) => s.detail.suspend(id ?? keepPreviousKey))
+  if (id == null && !detail.isSuccess && !detail.data) return null
+  if (!detail.data) return <NotFound />
+  return <h1>{detail.data.title}</h1>
+}
+```
+
 <a id="choose-who-owns-the-request"></a>
 
 ## 요청 소유자 선택
