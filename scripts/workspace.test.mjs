@@ -345,6 +345,25 @@ test('generated docs consume the moved registry and expose separate agent guides
   )
 })
 
+test('create-comwit version and help flags never scaffold an application', () => {
+  const cli = join(root, 'packages/template/src/index.js')
+  const pkg = JSON.parse(readFileSync(join(root, 'packages/template/package.json'), 'utf8'))
+  const fixture = mkdtempSync(join(tmpdir(), 'create-comwit-flags-'))
+  try {
+    for (const flag of ['-v', '--version', '-h', '--help']) {
+      const output = execFileSync(process.execPath, [cli, flag, '--no-install', '--no-git'], {
+        cwd: fixture,
+        encoding: 'utf8',
+      })
+      if (flag.endsWith('v') || flag === '--version') assert.equal(output.trim(), pkg.version)
+      else assert.match(output, /--shop/)
+      assert.ok(!existsSync(join(fixture, flag)))
+    }
+  } finally {
+    rmSync(fixture, { recursive: true, force: true })
+  }
+})
+
 test('create-comwit uses the canonical maintained template without private local files', () => {
   const cli = join(root, 'packages/template/src/index.js')
   const fixture = mkdtempSync(join(tmpdir(), 'create-comwit-'))

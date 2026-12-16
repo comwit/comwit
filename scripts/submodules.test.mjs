@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { sourceFiles } from '../packages/template/src/source.js'
 import { test } from 'node:test'
 import { readFileSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -39,9 +40,11 @@ test('the parent pins product repositories and every template branch as gitlinks
   }
 })
 
-test('every template snapshot match their original public files', () => {
+test('public manifests cover every shipped template file and its contents', () => {
   for (const dir of ['templates/base', 'templates/shop', 'templates/course']) {
     const manifest = JSON.parse(readFileSync(join(root, dir, 'PUBLIC_SOURCE.json'), 'utf8'))
+    const files = sourceFiles(join(root, dir)).filter((file) => file !== 'PUBLIC_SOURCE.json')
+    assert.deepEqual(Object.keys(manifest.files).sort(), files, dir)
     for (const [file, hash] of Object.entries(manifest.files)) {
       assert.equal(
         createHash('sha256')

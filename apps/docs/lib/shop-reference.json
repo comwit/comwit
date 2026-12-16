@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "47f51bb0691d00d3d0cd4c26d0a6061b4909391104eb3fb43c99d005f39bd392",
+    "src/server/db/schema.ts": "1d62b105283ca72d882a5311d72fec8ac1b47f3a3e371547dbf53fda6d1eaa82",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -2412,6 +2412,57 @@
       ]
     },
     {
+      "name": "storefront_content",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "storefront_content_slug_uq",
+          "unique": true,
+          "columns": [
+            "slug"
+          ]
+        }
+      ]
+    },
+    {
       "name": "webhook_events",
       "columns": [
         {
@@ -2498,22 +2549,22 @@
   ],
   "routes": [
     {
-      "file": "src/app/(app)/page.tsx",
+      "file": "src/app/(app)/(top-level)/page.tsx",
       "path": "/",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/page.tsx",
+      "file": "src/app/(app)/(top-level)/account/page.tsx",
       "path": "/account",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/orders/page.tsx",
+      "file": "src/app/(app)/(detail)/account/orders/page.tsx",
       "path": "/account/orders",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/orders/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/account/orders/[id]/page.tsx",
       "path": "/account/orders/[id]",
       "intercepted": false
     },
@@ -2568,7 +2619,7 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/cart/page.tsx",
+      "file": "src/app/(app)/(top-level)/cart/page.tsx",
       "path": "/cart",
       "intercepted": false
     },
@@ -2583,7 +2634,7 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/login/page.tsx",
+      "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
       "intercepted": false
     },
@@ -2593,17 +2644,17 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/products/page.tsx",
+      "file": "src/app/(app)/(top-level)/products/page.tsx",
       "path": "/products",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/products/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/products/[id]/page.tsx",
       "path": "/products/[id]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/signup/page.tsx",
+      "file": "src/app/(app)/(entry)/signup/page.tsx",
       "path": "/signup",
       "intercepted": false
     }
@@ -2902,5 +2953,5 @@
       "sha256": "91482c1e23a38ddd90b8114003785b1f6a5881ac364c75375420aff9d0b04191"
     }
   ],
-  "sourceCommit": "92661b74c6719fdf4dada19576d47746d45ade59"
+  "sourceCommit": "da92b0eecefe8d8c34616b38ddc5b26822e13d7a"
 }

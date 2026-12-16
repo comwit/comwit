@@ -13,6 +13,10 @@ Routes live in `src/app/`; page implementations live in `src/services/app/page/`
 
 <ShopRoutes />
 
+Use **Settings → Home banners and collections** in the admin to choose banner images, descriptions, internal links and their display order. The home page skips disabled banners and empty collections. With multiple banners, shoppers can swipe or use the previous and next buttons.
+
+The product list keeps the category, search and page in its own URL parameters. During Back navigation a product can keep showing its list or collection preview until the full response arrives. See [keeping the detail key during navigation](/state/docs/guide/nextjs#detail-pages-opened-from-a-list).
+
 <a id="admin"></a>
 
 ## Existing admin screens
