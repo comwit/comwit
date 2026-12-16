@@ -108,11 +108,25 @@ test('moving a node reroutes connections and unrelated edges around its new boun
     positions
   )
 })
+test('both shop guides describe the pinned schema, including managed storefront content', () => {
+  const columns = tables.reduce((n, t) => n + t.columns.length, 0)
+  const keys = tables.reduce((n, t) => n + t.foreignKeys.length, 0)
+  const home = tables.find((t) => t.name === 'storefront_content')
+  assert.ok(home?.columns.some((column) => column.name === 'content'))
+  for (const [prefix, expected] of [
+    ['', `${tables.length} tables, ${columns} columns and ${keys} foreign keys`],
+    ['ko/', `테이블 ${tables.length}개·컬럼 ${columns}개·외래키 ${keys}개`],
+  ]) {
+    const path = new URL(`../content/${prefix}template/shop/data.mdx`, import.meta.url)
+    assert.ok(readFileSync(path, 'utf8').includes(expected), path.pathname)
+  }
+})
+
 test('every column fits its node, including non-key and nullable columns', () => {
   const positions = initialPositions(tables)
   assert.equal(
     tables.reduce((n, t) => n + t.columns.length, 0),
-    256
+    262
   )
   for (const table of tables)
     for (const column of table.columns) {
