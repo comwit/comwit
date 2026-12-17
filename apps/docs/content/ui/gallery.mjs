@@ -122,7 +122,7 @@ export const groups = [
         title: 'Chat',
         exhibit: 'phone',
         summary:
-          'Messenger mode keeps you at the bottom; assistant mode lifts your message to the top and streams the answer under it.',
+          'Send a message to see it settle into a bubble. Switch to Assistant to watch the question rise and the answer stream below it.',
       },
     ],
   },

@@ -60,7 +60,7 @@ Read: https://library.comwit.io/ui/llms/motion.txt
 ### Chat
 Header, messages and composer that fill their parent. The list is virtualized and scrolls the way each kind of conversation expects.
 Read: https://library.comwit.io/ui/llms/chat.txt
-- chat: Messenger mode keeps you at the bottom; assistant mode lifts your message to the top and streams the answer under it. Built on React Virtuoso.
+- chat: Send a message to see it settle into a bubble. Switch to Assistant to watch the question rise and the answer stream below it. Built on React Virtuoso.
 
 ### Glass
 A refracting surface for everything that floats above content.

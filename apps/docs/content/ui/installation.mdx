@@ -193,7 +193,11 @@ export function Thread({ messages, send }: Props) {
 }
 ```
 
-`mode` chooses the scroll rules. `messenger` (people) lands your messages at the bottom and follows theirs only while you are already there; scrolled up, a glass pill counts the new ones. `assistant` (AI) lifts the message you send to the top and streams the answer under it, the way chat assistants do. Both open at the last message. Pass `footer={<ChatTyping />}` while the other side is typing, `pending` and `onStop` to the composer while an answer streams, and give `ChatMessages` a `key` per conversation so a new thread starts at its own end. The data shape is yours: `items` can be anything, `isOwn` tells the list which messages are yours (the default reads `role === 'user'`).
+In `messenger` mode, the text contracts into a bubble and settles at the bottom. Incoming messages scroll into view only when you are already at the bottom. While you read older messages, a button counts unread messages. In `assistant` mode, the question moves up with the conversation and stops near the top without bouncing. The answer streams below it.
+
+To animate a send, append your message in `onSend`, render its text in `ChatBubble` with `<ChatMessage align="end">`, and use `isOwn` to identify your messages (default `role === 'user'`). Only local sends at the bottom animate. Both modes respect reduced motion. Set `<Chat sendMotion={false}>` to skip the transition.
+
+Both modes open at the latest message. Give `ChatMessages` a different `key` for each conversation. Pass `footer={<ChatTyping />}` while the other side is typing and pass `pending` and `onStop` to the composer while an answer streams.
 
 ## Customize
 
