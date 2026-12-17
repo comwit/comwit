@@ -310,6 +310,7 @@ export function MobileNav() {
         <SheetContent
           closeLabel={copy('closeOverlay')}
           side="left"
+          glassVariant="frosted"
           className="w-[88%] max-w-xs gap-0 p-0"
           // Focus the sheet instead of the search input to avoid opening the mobile keyboard.
           onOpenAutoFocus={(e) => {

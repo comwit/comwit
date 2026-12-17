@@ -61,6 +61,6 @@ const picked = await popup.sheet<string>(
 - Every overlay part already animates in and out (lib/overlay-motion). Do not wrap overlays in Presence or add CSS animations to them.
 - Never put `filter`, `mask`, `clip-path` or `opacity` on an ancestor of a glass surface, and keep `opacity`, `filter` and `backdrop-filter` out of `will-change`.
 - Glass inside your own container: give the container `relative isolate` and a radius, put `<Glass />` inside it, and give the content `relative z-raised`. Add `interactive` when that container is pressable: the glass swells and leans after the finger (GlassButton already does).
-- Tune glass with tokens, not CSS: `--glass-blur` and `--glass-opacity` for small controls, `--glass-panel-blur` and `--glass-panel-opacity` for menus, popovers and toasts, `--glass-dense-opacity` for sheets and dialogs. `blur`, `opacity` and `tint` props override one Glass.
+- Tune glass with tokens, not CSS: `--glass-blur` and `--glass-opacity` for small controls, `--glass-panel-blur` and `--glass-panel-opacity` for menus, popovers and toasts, `--glass-dense-opacity` for sheets and dialogs. `blur`, `opacity` and `tint` props override one Glass. Overlays are clear by default; pass `glassVariant="frosted"` to a Sheet, Dialog, BottomSheet, Popover, DropdownMenu or Select content that holds long text.
 
 Related: date, time and month pickers open `popup.sheet` on phones (https://library.comwit.io/ui/llms/forms.txt); the mobile shell (https://library.comwit.io/ui/llms/mobile.txt).

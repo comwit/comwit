@@ -259,6 +259,7 @@ function ComponentSheet({ name, onClose }: { name: string | null; onClose: () =>
     <Sheet open={Boolean(name)} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
+        glassVariant="frosted"
         closeLabel={copy('closeOverlay')}
         className="w-full gap-0 p-0 sm:max-w-2xl"
       >

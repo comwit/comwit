@@ -26,14 +26,14 @@ Read this when building a form or settings screen, picking dates, times or month
 - autocomplete: Type to filter, arrow keys to choose.
   Add: npx comwit-ui@latest add autocomplete
   Import: import { Autocomplete, AutocompleteItem, AutocompleteSection } from '@/components/ui/autocomplete'
-  Also copies: interaction, ui-text, utils.
-  npm: @comwit/ui, clsx, tailwind-merge.
+  Also copies: button, glass, interaction, ui-text, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
 
 - select: Pick one option from a list, with type-ahead and a brand check mark.
   Add: npx comwit-ui@latest add select
   Import: import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select'
-  Also copies: interaction, overlay-motion, utils.
-  npm: @comwit/ui, clsx, tailwind-merge.
+  Also copies: button, glass, interaction, overlay-motion, utils.
+  npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
 
 - form: react-hook-form fields with accessible messages.
   Add: npx comwit-ui@latest add form
