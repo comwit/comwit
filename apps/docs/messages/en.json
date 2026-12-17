@@ -390,8 +390,6 @@
     "gallery13": "Rises from the bottom. Drag the handle down to dismiss; the scrim fades as you pull.",
     "gallery14": "Pull to refresh",
     "gallery15": "Pull down at the top to reload. Only the dial moves, so sticky bars stay put.",
-    "gallery16": "Drag scroller",
-    "gallery17": "Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.",
     "gallery18": "Chat",
     "gallery19": "Header, messages and composer that fill their parent. The list is virtualized and scrolls the way each kind of conversation expects.",
     "gallery20": "Messenger mode keeps you at the bottom; assistant mode lifts your message to the top and streams the answer under it.",

@@ -51,7 +51,6 @@ Read: https://library.comwit.io/ui/llms/mobile.txt
 - page-transition: Hero, zoom, drill or fade from the photo grid into the photo. Each page is its own boundary; your router or plain state drives it. Built on SSGOI.
 - bottom-sheet: Rises from the bottom. Drag the handle down to dismiss; the scrim fades as you pull.
 - pull-to-refresh: Pull down at the top to reload. Only the dial moves, so sticky bars stay put.
-- drag-scroller: Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.
 
 ### Motion
 Things appear, leave and move into place without an animation library.

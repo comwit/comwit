@@ -255,14 +255,7 @@ test('behavior lives in the engine: templates depend on @comwit/ui, not on engin
   const index = JSON.parse(readFileSync(join(root, 'packages/ui/cli/registry/index.json'), 'utf8'))
   const core = JSON.parse(readFileSync(join(root, 'packages/ui/core/package.json'), 'utf8'))
   assert.ok(core.dependencies['react-virtuoso'], 'the engine owns react-virtuoso')
-  for (const name of [
-    'chat',
-    'app-bar',
-    'bottom-nav',
-    'drag-scroller',
-    'pull-to-refresh',
-    'glass',
-  ]) {
+  for (const name of ['chat', 'app-bar', 'bottom-nav', 'pull-to-refresh', 'glass']) {
     const item = index.items.find((i) => i.name === name)
     assert.ok(item, `${name} is in the registry`)
     assert.ok(item.dependencies.includes('@comwit/ui'), `${name} depends on the engine`)

@@ -85,13 +85,6 @@ export const groups = [
         exhibit: 'phone',
         summary: 'Pull down at the top to reload. Only the dial moves, so sticky bars stay put.',
       },
-      {
-        name: 'drag-scroller',
-        title: 'Drag scroller',
-        exhibit: 'wide',
-        summary:
-          'Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.',
-      },
     ],
   },
   {

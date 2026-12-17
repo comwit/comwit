@@ -58,12 +58,6 @@ app-shell and app-screen together copy the whole shell (each entry below lists w
   Also copies: ui-text, utils.
   npm: @comwit/ui, clsx, tailwind-merge.
 
-- drag-scroller: Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.
-  Add: npx comwit-ui@latest add drag-scroller
-  Import: import { DragScroller } from '@/components/ui/drag-scroller'
-  Also copies: utils.
-  npm: @comwit/ui, clsx, tailwind-merge.
-
 - app-group-layout
   Add: npx comwit-ui@latest add app-group-layout
   Import: import { AppGroupLayout } from '@/components/ui/app-group-layout'
