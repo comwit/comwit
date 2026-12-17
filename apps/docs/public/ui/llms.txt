@@ -47,7 +47,7 @@ Read: https://library.comwit.io/ui/llms/mobile.txt
 - app-shell: The whole mobile shell in one piece: the only scroller, pull to refresh, shared scroll intent, page transitions and history-aware back. Installed for your router.
 - app-screen: One screen = app bar + body. Tab roots flow, details reveal with a glass back button that falls back to the parent route on direct entry. Built on SSGOI.
 - app-bar: Glass top bar. Hides while you scroll down, returns the moment you scroll up.
-- bottom-nav: Floating tab capsule. The indicator springs between tabs; the bar shrinks as you scroll.
+- bottom-nav: Floating glass tab bar. Tap a tab, or slide a lens along the bar to choose one; the bar shrinks as you scroll.
 - page-transition: Hero, zoom, drill or fade from the photo grid into the photo. Each page is its own boundary; your router or plain state drives it. Built on SSGOI.
 - bottom-sheet: Rises from the bottom. Drag the handle down to dismiss; the scrim fades as you pull.
 - pull-to-refresh: Pull down at the top to reload. Only the dial moves, so sticky bars stay put.
@@ -66,7 +66,7 @@ Read: https://library.comwit.io/ui/llms/chat.txt
 ### Glass
 A refracting surface for everything that floats above content.
 Read: https://library.comwit.io/ui/llms/overlays.txt
-- glass: Four materials: morphing lens, blur, frosted and fade. Put it under any container.
+- glass: A solid slab that bends the page at its rim, plus blur, frosted and fade. Press it and it swells.
 - dropdown-menu: Menus on morphing glass. Hover tints the text instead of filling the row.
 - popover: Anchored glass panel for small tasks next to their trigger.
 

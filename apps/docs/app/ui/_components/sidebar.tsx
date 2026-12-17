@@ -115,19 +115,10 @@ function NavContent({
   const visibleGroups = groups
     .map((g) => ({
       ...g,
-      // A component's features follow it, indented: rows of the same gallery page.
-      entries: g.items.flatMap((name) => {
-        const c = byName[name]
-        const features = c.features.filter(
-          (feature) => !q || `${feature.title} ${localize(feature.title)}`.toLowerCase().includes(q)
-        )
-        return [
-          ...(matches(name) || features.length
-            ? [{ id: name, title: c.title, nested: false }]
-            : []),
-          ...features.map((feature) => ({ id: feature.id, title: feature.title, nested: true })),
-        ]
-      }),
+      // Parts shown in another component's row are listed only while searching, and lead to that row.
+      entries: g.items
+        .filter((name) => (q ? matches(name) : !byName[name].within))
+        .map((name) => ({ id: name, row: byName[name].within ?? name, title: byName[name].title })),
     }))
     .filter((g) => g.entries.length)
 
@@ -169,7 +160,7 @@ function NavContent({
             e.preventDefault()
             const first = visibleGroups[0]?.entries[0]?.id
             if (!first) return
-            if (onGallery) return goTo(first, first)
+            if (onGallery) return goTo(first, byName[first]?.within ?? first)
             router.push(hrefOf(first))
             onNavigate?.()
           }}
@@ -217,35 +208,41 @@ function NavContent({
             <div key={g.id} className="mt-3 first:mt-0">
               <Link
                 href={`${GALLERY}#${g.id}`}
+                // A group of one is the component itself: one line, no list under it.
+                data-nav={g.entries.length === 1 ? g.entries[0].row : undefined}
+                aria-current={
+                  g.entries.length === 1 && active === g.entries[0].row ? 'location' : undefined
+                }
                 onClick={onAnchorClick(g.id, g.items[0])}
-                className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent"
+                className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent aria-[current=location]:text-primary"
               >
                 <Copy text={g.title} />
               </Link>
-              <ul className="ml-3 border-l border-border">
-                {g.entries.map(({ id, title, nested }) => {
-                  const isActive = active === id
-                  return (
-                    <li key={id}>
-                      <Link
-                        href={hrefOf(id)}
-                        data-nav={id}
-                        onClick={onAnchorClick(id, id)}
-                        aria-current={isActive ? 'location' : undefined}
-                        className={cn(
-                          '-ml-px flex h-8 items-center border-l-2 border-transparent text-body-sm transition-colors duration-fast',
-                          nested ? 'pl-6' : 'pl-3',
-                          isActive
-                            ? 'border-primary font-semibold text-primary'
-                            : 'text-soft-foreground hover:border-border-strong hover:text-foreground'
-                        )}
-                      >
-                        <Copy text={title} />
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
+              {g.entries.length > 1 || q ? (
+                <ul className="ml-3 border-l border-border">
+                  {g.entries.map(({ id, row, title }) => {
+                    const isActive = active === row
+                    return (
+                      <li key={id}>
+                        <Link
+                          href={hrefOf(id)}
+                          data-nav={id}
+                          onClick={onAnchorClick(id, row)}
+                          aria-current={isActive ? 'location' : undefined}
+                          className={cn(
+                            '-ml-px flex h-8 items-center border-l-2 border-transparent pl-3 text-body-sm transition-colors duration-fast',
+                            isActive
+                              ? 'border-primary font-semibold text-primary'
+                              : 'text-soft-foreground hover:border-border-strong hover:text-foreground'
+                          )}
+                        >
+                          <Copy text={title} />
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : null}
             </div>
           ))}
           {!visibleGroups.length && (

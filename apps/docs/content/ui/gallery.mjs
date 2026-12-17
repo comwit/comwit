@@ -3,7 +3,8 @@
 // Every template component must appear exactly once (scripts/gen-ui.mjs checks this).
 //
 // Every item gets its own row (name column + stage), so the sidebar can bring any of them to the top.
-// An item's features get rows of their own too; prose guides stay in the sidebar's guide list.
+// An item with `within` has no row: it is part of that item's exhibit, and its anchor lands there.
+// `anchors` keeps the ids of rows that are gone working.
 // exhibit: 'phone' renders inside a device frame, 'wide' fills the stage, default is a card (≤576px).
 
 // Comwit UI curates libraries rather than reinventing them. When a component's npm dependencies
@@ -40,6 +41,7 @@ export const groups = [
       },
       {
         name: 'app-screen',
+        within: 'app-shell',
         title: 'App screen',
         exhibit: 'phone',
         summary:
@@ -47,19 +49,22 @@ export const groups = [
       },
       {
         name: 'app-bar',
+        within: 'app-shell',
         title: 'App bar',
         exhibit: 'phone',
         summary: 'Glass top bar. Hides while you scroll down, returns the moment you scroll up.',
       },
       {
         name: 'bottom-nav',
+        within: 'app-shell',
         title: 'Bottom nav',
         exhibit: 'phone',
         summary:
-          'Floating tab capsule. The indicator springs between tabs; the bar shrinks as you scroll.',
+          'Floating glass tab bar. Tap a tab, or slide a lens along the bar to choose one; the bar shrinks as you scroll.',
       },
       {
         name: 'page-transition',
+        within: 'app-shell',
         title: 'Page transition',
         exhibit: 'phone',
         summary:
@@ -67,6 +72,7 @@ export const groups = [
       },
       {
         name: 'bottom-sheet',
+        within: 'app-shell',
         title: 'Bottom sheet',
         exhibit: 'phone',
         summary:
@@ -74,6 +80,7 @@ export const groups = [
       },
       {
         name: 'pull-to-refresh',
+        within: 'app-shell',
         title: 'Pull to refresh',
         exhibit: 'phone',
         summary: 'Pull down at the top to reload. Only the dial moves, so sticky bars stay put.',
@@ -97,18 +104,16 @@ export const groups = [
         title: 'Presence',
         summary:
           'Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.',
-        // One row per feature under the component's own row, each showing one story of its spec.
-        // The ids are the section anchors of the guide, so a row links to /ui/docs/motion#<id>.
         guide: '/ui/docs/motion',
-        features: [
-          { id: 'appear-and-disappear', title: 'Appear and disappear', story: 'Toggle' },
-          { id: 'undo', title: 'Undo', story: 'Undo' },
-          { id: 'reorder', title: 'Reorder', story: 'Reorder' },
-          { id: 'layout-switch', title: 'Layout switch', story: 'Direction' },
-          { id: 'size', title: 'Size', story: 'Expand' },
-          { id: 'one-at-a-time', title: 'One at a time', story: 'Steps' },
-          { id: 'stagger', title: 'Stagger', story: 'Stagger' },
-          { id: 'shared-element', title: 'Shared element', story: 'Tabs' },
+        anchors: [
+          'appear-and-disappear',
+          'undo',
+          'reorder',
+          'layout-switch',
+          'size',
+          'one-at-a-time',
+          'stagger',
+          'shared-element',
         ],
       },
     ],
@@ -138,7 +143,7 @@ export const groups = [
         title: 'Glass',
         exhibit: 'wide',
         summary:
-          'Four materials: morphing lens, blur, frosted and fade. Put it under any container.',
+          'A solid slab that bends the page at its rim, plus blur, frosted and fade. Press it and it swells.',
       },
       {
         name: 'dropdown-menu',

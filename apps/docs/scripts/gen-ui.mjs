@@ -232,14 +232,12 @@ const anchors = new Set([...itemNames, ...groups.map((g) => g.id)])
 for (const group of groups) {
   for (const item of group.items) {
     const spec = specsByName[item.name]
-    for (const feature of item.features ?? []) {
-      if (anchors.has(feature.id))
-        throw new Error(`gallery feature id "${feature.id}" collides with another anchor`)
-      anchors.add(feature.id)
-      if (!spec?.stories.some((s) => s.name === feature.story))
-        throw new Error(
-          `gallery feature "${feature.id}": ${item.name} has no story "${feature.story}"`
-        )
+    if (item.within && !itemNames.has(item.within))
+      throw new Error(`gallery item "${item.name}" is within unknown item "${item.within}"`)
+    for (const anchor of item.anchors ?? []) {
+      if (anchors.has(anchor))
+        throw new Error(`gallery anchor "${anchor}" collides with another anchor`)
+      anchors.add(anchor)
     }
     const reg = registryOf(item.name)
     const stories = spec?.stories ?? []
@@ -275,7 +273,11 @@ for (const group of groups) {
       source: reg.source,
       galleryIndex,
       ...(item.guide ? { guide: item.guide } : null),
-      features: item.features ?? [],
+      ...(item.within ? { within: item.within } : null),
+      anchors: [
+        ...group.items.filter((other) => other.within === item.name).map((other) => other.name),
+        ...(item.anchors ?? []),
+      ],
       examples: stories.map((s) => ({
         name: s.name,
         ...(s.description ? { description: s.description } : {}),
@@ -347,10 +349,12 @@ export type Component = {
   credits: { label: string; href: string }[]
   source: string
   galleryIndex: number
-  /** The prose guide whose sections share the feature ids. */
+  /** The prose guide of this component. */
   guide?: string
-  /** Rows under the component's own row, each showing one story. */
-  features: { id: string; title: string; story: string }[]
+  /** The component whose exhibit shows this one. It has no row of its own. */
+  within?: string
+  /** Other ids that lead to this row: the components shown in it, and rows that are gone. */
+  anchors: string[]
   examples: ExampleMeta[]
 }
 export type Group = {

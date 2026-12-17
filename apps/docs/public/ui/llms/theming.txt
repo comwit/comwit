@@ -69,18 +69,19 @@ Default values; `var(--x)` values are aliases. Colors show their dark value when
 - --info-border: #8ec8f6 (dark: #4278b0)
 
 ### Glass
-- --glass-tint: rgb( 233 235 239 ) (dark: rgb(38 39 43))
-- --glass-opacity: 0.38
+- --glass-tint: #ffffff (dark: rgb(28 29 32))
+- --glass-opacity: 0.44
+- --glass-blur: 1.5px
 - --glass-veil: #ffffff (dark: #1e1f22)
-- --glass-edge: rgba(255, 255, 255, 0.55) (dark: rgba(255, 255, 255, 0.1))
-- --glass-sheen: rgba(255, 255, 255, 0.9) (dark: rgba(255, 255, 255, 0.14))
-- --glass-glow: rgba(255, 255, 255, 0.42) (dark: rgba(255, 255, 255, 0.06))
-- --glass-shade: rgba(10, 10, 10, 0.08) (dark: rgba(0, 0, 0, 0.3))
-- --glass-shadow: 0 2px 4px rgba(16, 24, 40, 0.09), 0 12px 28px rgba(16, 24, 40, 0.12)
-- --glass-panel-tint: rgb(240 241 243) (dark: rgb(48 49 52))
-- --glass-panel-opacity: 0.24
+- --glass-edge: rgba(255, 255, 255, 0.5) (dark: rgba(255, 255, 255, 0.16))
+- --glass-glow: rgba(255, 255, 255, 0.5) (dark: rgba(255, 255, 255, 0.26))
+- --glass-shadow: 0 1px 3px rgba(16, 24, 40, 0.1), 0 10px 26px rgba(16, 24, 40, 0.14)
+- --glass-panel-tint: #ffffff (dark: rgb(34 35 38))
+- --glass-panel-opacity: 0.62
+- --glass-panel-blur: 12px
+- --glass-dense-opacity: 0.74
 - --glass-frosted-panel-opacity: 0.78
-- --glass-panel-shadow: 0 8px 28px rgba(16, 24, 40, 0.14)
+- --glass-panel-shadow: 0 2px 6px rgba(16, 24, 40, 0.06), 0 16px 40px rgba(16, 24, 40, 0.18)
 
 ### Shape
 - --radius: 10px
