@@ -171,6 +171,10 @@ The CLI copies these when a component imports them; add them by name to use them
   Add: npx comwit-ui@latest add interaction
   Import: import { focusRing, focusField, focusWithinField, pressable, disabledStyle, invalidField, rippleItemClassName } from '@/lib/interaction'
 
+- markdown-styles
+  Add: npx comwit-ui@latest add markdown-styles
+  Import: import { markdownBody, editorFrame, tiptapContent, editorNotice } from '@/lib/markdown-styles'
+
 - overlay-motion
   Add: npx comwit-ui@latest add overlay-motion
   Import: import { OverlayMotion } from '@/lib/overlay-motion'

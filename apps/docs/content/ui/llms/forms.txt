@@ -39,4 +39,4 @@ DataTable takes `data` in the shape of a Comwit State query: `{ data: { items, t
 
 {{example:segmented-control}}
 
-Basic inputs (input, input-group, textarea, label, switch) are in https://library.comwit.io/ui/llms/components.txt. Rich text: https://library.comwit.io/ui/llms/editor.txt
+Basic inputs (input, input-group, textarea, label, switch) are in https://library.comwit.io/ui/llms/components.txt. Markdown editors and the viewer: https://library.comwit.io/ui/llms/editor.txt
