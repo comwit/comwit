@@ -69,18 +69,23 @@ Default values; `var(--x)` values are aliases. Colors show their dark value when
 - --info-border: #8ec8f6 (dark: #4278b0)
 
 ### Glass
-- --glass-tint: rgb( 233 235 239 ) (dark: rgb(38 39 43))
-- --glass-opacity: 0.38
+- --glass-tint: #ffffff (dark: rgb(28 29 32))
+- --glass-opacity: 0.44
+- --glass-blur: 1.5px
 - --glass-veil: #ffffff (dark: #1e1f22)
-- --glass-edge: rgba(255, 255, 255, 0.55) (dark: rgba(255, 255, 255, 0.1))
-- --glass-sheen: rgba(255, 255, 255, 0.9) (dark: rgba(255, 255, 255, 0.14))
-- --glass-glow: rgba(255, 255, 255, 0.42) (dark: rgba(255, 255, 255, 0.06))
-- --glass-shade: rgba(10, 10, 10, 0.08) (dark: rgba(0, 0, 0, 0.3))
-- --glass-shadow: 0 2px 4px rgba(16, 24, 40, 0.09), 0 12px 28px rgba(16, 24, 40, 0.12)
-- --glass-panel-tint: rgb(240 241 243) (dark: rgb(48 49 52))
-- --glass-panel-opacity: 0.24
+- --glass-edge: rgba(255, 255, 255, 0.5) (dark: rgba(255, 255, 255, 0.16))
+- --glass-outline: rgba(16, 24, 40, 0.1) (dark: rgba(0, 0, 0, 0.3))
+- --glass-split-cool: rgba(110, 190, 255, 0.6) (dark: rgba(110, 190, 255, 0.4))
+- --glass-split-warm: rgba(255, 160, 120, 0.5) (dark: rgba(255, 160, 120, 0.34))
+- --glass-glow: rgba(255, 255, 255, 0.5) (dark: rgba(255, 255, 255, 0.26))
+- --glass-shadow: 0 1px 3px rgba(16, 24, 40, 0.1), 0 10px 26px rgba(16, 24, 40, 0.14)
+- --glass-spring: linear( 0, 0.06, 0.21, 0.4, 0.6, 0.79, 0.94, 1.05, 1.12, 1.15, 1.15, 1.13, 1.09, 1.06, 1.02, 1, 0.98, 0.98, 0.98, 0.99, 1 )
+- --glass-panel-tint: #ffffff (dark: rgb(34 35 38))
+- --glass-panel-opacity: 0.44
+- --glass-panel-blur: 3px
+- --glass-dense-opacity: 0.5
 - --glass-frosted-panel-opacity: 0.78
-- --glass-panel-shadow: 0 8px 28px rgba(16, 24, 40, 0.14)
+- --glass-panel-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 12px 32px rgba(16, 24, 40, 0.12)
 
 ### Shape
 - --radius: 10px
@@ -173,7 +178,7 @@ Default values; `var(--x)` values are aliases. Colors show their dark value when
 - --input: var(--line-strong) (dark: #8b8c94)
 - --ring: var(--brand)
 - --switch-thumb: #ffffff (dark: #f4f4f7)
-- --overlay: rgba(0, 0, 0, 0.5) (dark: rgba(0, 0, 0, 0.72))
+- --overlay: rgba(0, 0, 0, 0.2) (dark: rgba(0, 0, 0, 0.45))
 - --surface-glass: rgba(255, 255, 255, 0.72) (dark: rgba(30, 31, 34, 0.72))
 - --shadow-card: var(--elevation-2)
 - --shadow-card-hover: var(--elevation-3)

@@ -23,6 +23,7 @@ const guides = [
   { href: '/ui/icons', label: 'Icons' },
   { href: '/ui/theming', label: 'Tokens and theming' },
   { href: '/ui/docs/primitives', label: 'Headless primitives' },
+  { href: '/ui/docs/motion', label: 'Motion and transitions' },
 ]
 
 /**
@@ -114,13 +115,12 @@ function NavContent({
   const visibleGroups = groups
     .map((g) => ({
       ...g,
-      items: g.items.filter(matches),
-      // A group that belongs to a guide lists the guide's sections above its components.
-      sections: (g.guide?.sections ?? []).filter(
-        (section) => !q || `${section.title} ${localize(section.title)}`.toLowerCase().includes(q)
-      ),
+      // Parts shown in another component's row are listed only while searching, and lead to that row.
+      entries: g.items
+        .filter((name) => (q ? matches(name) : !byName[name].within))
+        .map((name) => ({ id: name, row: byName[name].within ?? name, title: byName[name].title })),
     }))
-    .filter((g) => g.items.length || g.sections.length)
+    .filter((g) => g.entries.length)
 
   // Reveal the active item within the sidebar scroller without moving the page.
   React.useEffect(() => {
@@ -158,9 +158,9 @@ function NavContent({
           role="search"
           onSubmit={(e) => {
             e.preventDefault()
-            const first = visibleGroups.find((g) => g.items.length)?.items[0]
+            const first = visibleGroups[0]?.entries[0]?.id
             if (!first) return
-            if (onGallery) return goTo(first, first)
+            if (onGallery) return goTo(first, byName[first]?.within ?? first)
             router.push(hrefOf(first))
             onNavigate?.()
           }}
@@ -206,58 +206,43 @@ function NavContent({
         <nav aria-label={copy('text158')}>
           {visibleGroups.map((g) => (
             <div key={g.id} className="mt-3 first:mt-0">
-              {g.guide ? (
-                <Link
-                  href={g.guide.href}
-                  onClick={onNavigate}
-                  aria-current={pathname === g.guide.href ? 'page' : undefined}
-                  className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent aria-[current=page]:bg-primary-surface aria-[current=page]:text-primary-ink"
-                >
-                  <Copy text={g.title} />
-                </Link>
-              ) : (
-                <Link
-                  href={`${GALLERY}#${g.id}`}
-                  onClick={onAnchorClick(g.id, g.items[0])}
-                  className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent"
-                >
-                  <Copy text={g.title} />
-                </Link>
-              )}
-              <ul className="ml-3 border-l border-border">
-                {g.sections.map((section) => (
-                  <li key={section.id}>
-                    <Link
-                      href={`${g.guide!.href}#${section.id}`}
-                      onClick={onNavigate}
-                      className="-ml-px flex h-8 items-center border-l-2 border-transparent pl-3 text-body-sm text-soft-foreground transition-colors duration-fast hover:border-border-strong hover:text-foreground"
-                    >
-                      <Copy text={section.title} />
-                    </Link>
-                  </li>
-                ))}
-                {g.items.map((name) => {
-                  const isActive = active === name
-                  return (
-                    <li key={name}>
-                      <Link
-                        href={hrefOf(name)}
-                        data-nav={name}
-                        onClick={onAnchorClick(name, name)}
-                        aria-current={isActive ? 'location' : undefined}
-                        className={cn(
-                          '-ml-px flex h-8 items-center border-l-2 border-transparent pl-3 text-body-sm transition-colors duration-fast',
-                          isActive
-                            ? 'border-primary font-semibold text-primary'
-                            : 'text-soft-foreground hover:border-border-strong hover:text-foreground'
-                        )}
-                      >
-                        <Copy text={byName[name].title} />
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
+              <Link
+                href={`${GALLERY}#${g.id}`}
+                // A group of one is the component itself: one line, no list under it.
+                data-nav={g.entries.length === 1 ? g.entries[0].row : undefined}
+                aria-current={
+                  g.entries.length === 1 && active === g.entries[0].row ? 'location' : undefined
+                }
+                onClick={onAnchorClick(g.id, g.items[0])}
+                className="flex h-8 items-center rounded-lg px-2 text-body-sm font-semibold text-foreground transition-colors duration-fast hover:bg-accent aria-[current=location]:text-primary"
+              >
+                <Copy text={g.title} />
+              </Link>
+              {g.entries.length > 1 || q ? (
+                <ul className="ml-3 border-l border-border">
+                  {g.entries.map(({ id, row, title }) => {
+                    const isActive = active === row
+                    return (
+                      <li key={id}>
+                        <Link
+                          href={hrefOf(id)}
+                          data-nav={id}
+                          onClick={onAnchorClick(id, row)}
+                          aria-current={isActive ? 'location' : undefined}
+                          className={cn(
+                            '-ml-px flex h-8 items-center border-l-2 border-transparent pl-3 text-body-sm transition-colors duration-fast',
+                            isActive
+                              ? 'border-primary font-semibold text-primary'
+                              : 'text-soft-foreground hover:border-border-strong hover:text-foreground'
+                          )}
+                        >
+                          <Copy text={title} />
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : null}
             </div>
           ))}
           {!visibleGroups.length && (
@@ -325,6 +310,7 @@ export function MobileNav() {
         <SheetContent
           closeLabel={copy('closeOverlay')}
           side="left"
+          glassVariant="frosted"
           className="w-[88%] max-w-xs gap-0 p-0"
           // Focus the sheet instead of the search input to avoid opening the mobile keyboard.
           onOpenAutoFocus={(e) => {

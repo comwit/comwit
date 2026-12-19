@@ -38,7 +38,8 @@ function parseArgs(argv) {
   const flags = {}
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
-    if (a.startsWith('--')) {
+    if (a === '-v' || a === '-h') flags[a.slice(1)] = true
+    else if (a.startsWith('--')) {
       const key = a.slice(2)
       const next = argv[i + 1]
       if (VALUE_FLAGS.has(key) && next && !next.startsWith('--')) {
@@ -58,6 +59,8 @@ function usage() {
   ${c.cyan('npx create-comwit@latest <dir>')} [options]
 
 Options
+  -v, --version     show the installed version
+  -h, --help        show this help
   --shop            create the Shop Template with commerce pages and setup skills
   --course          create the Course Template with course, enrollment and payment pages
   --name <name>     package name (default: the directory name)

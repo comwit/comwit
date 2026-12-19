@@ -224,6 +224,25 @@ summary fields while `isPartial` is true and the detail-only fields once the upg
 A seed works with both `.load()` and `.suspend()`. While a seed exists, `.suspend(id)` behaves like
 `.load(id)` and does not throw a promise: it paints the seed and fetches the full detail after commit.
 
+When a detail screen animates out, the router can clear the ID before the screen leaves.
+In `@comwit/state` 2.8.1 and later, pass `keepPreviousKey` to `.suspend()` during that gap.
+The hook keeps reading its last committed key without starting a request. A pending seed
+upgrade can still finish. A new ID selects its own entry, and a confirmed `null` still means
+the item is missing.
+
+```tsx
+import { keepPreviousKey } from '@comwit/state'
+import { useParams } from 'next/navigation'
+
+function ProductScreen() {
+  const { id } = useParams<{ id?: string }>()
+  const detail = useProduct((s) => s.detail.suspend(id ?? keepPreviousKey))
+  if (id == null && !detail.isSuccess && !detail.data) return null
+  if (!detail.data) return <NotFound />
+  return <h1>{detail.data.title}</h1>
+}
+```
+
 ## Choose who owns the request
 
 | Data owner                                      | Pattern                                            |

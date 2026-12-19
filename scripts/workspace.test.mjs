@@ -255,14 +255,7 @@ test('behavior lives in the engine: templates depend on @comwit/ui, not on engin
   const index = JSON.parse(readFileSync(join(root, 'packages/ui/cli/registry/index.json'), 'utf8'))
   const core = JSON.parse(readFileSync(join(root, 'packages/ui/core/package.json'), 'utf8'))
   assert.ok(core.dependencies['react-virtuoso'], 'the engine owns react-virtuoso')
-  for (const name of [
-    'chat',
-    'app-bar',
-    'bottom-nav',
-    'drag-scroller',
-    'pull-to-refresh',
-    'glass',
-  ]) {
+  for (const name of ['chat', 'app-bar', 'bottom-nav', 'pull-to-refresh', 'glass']) {
     const item = index.items.find((i) => i.name === name)
     assert.ok(item, `${name} is in the registry`)
     assert.ok(item.dependencies.includes('@comwit/ui'), `${name} depends on the engine`)
@@ -343,6 +336,25 @@ test('generated docs consume the moved registry and expose separate agent guides
     readFileSync(join(root, 'apps/docs/next.config.ts'), 'utf8'),
     /source: '\/llms\.txt'/
   )
+})
+
+test('create-comwit version and help flags never scaffold an application', () => {
+  const cli = join(root, 'packages/template/src/index.js')
+  const pkg = JSON.parse(readFileSync(join(root, 'packages/template/package.json'), 'utf8'))
+  const fixture = mkdtempSync(join(tmpdir(), 'create-comwit-flags-'))
+  try {
+    for (const flag of ['-v', '--version', '-h', '--help']) {
+      const output = execFileSync(process.execPath, [cli, flag, '--no-install', '--no-git'], {
+        cwd: fixture,
+        encoding: 'utf8',
+      })
+      if (flag.endsWith('v') || flag === '--version') assert.equal(output.trim(), pkg.version)
+      else assert.match(output, /--shop/)
+      assert.ok(!existsSync(join(fixture, flag)))
+    }
+  } finally {
+    rmSync(fixture, { recursive: true, force: true })
+  }
 })
 
 test('create-comwit uses the canonical maintained template without private local files', () => {

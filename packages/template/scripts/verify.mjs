@@ -25,6 +25,11 @@ for (const [templateName, { canonical, bundled }] of Object.entries(sources)) {
       'src/server/db/schema.ts',
       '.agents/skills/shop-setup/SKILL.md',
       '.agents/skills/shop-setup/assets/catalog.json',
+      'src/services/admin/page/settings/storefront-editor.tsx',
+      'src/services/app/page/home/banner-rail.tsx',
+      'src/services/app/page/products/catalog.tsx',
+      'src/services/app/page/product-detail/route.tsx',
+      'src/stories/shop/products.stories.tsx',
     ])
       assert.ok(files.includes(required), `Shop template must include ${required}`)
   }
@@ -37,6 +42,11 @@ for (const [templateName, { canonical, bundled }] of Object.entries(sources)) {
       assert.ok(files.includes(required), `Course template must include ${required}`)
   }
   const manifest = JSON.parse(readFileSync(join(canonical, 'PUBLIC_SOURCE.json'), 'utf8'))
+  assert.deepEqual(
+    Object.keys(manifest.files).sort(),
+    files.filter((file) => file !== 'PUBLIC_SOURCE.json'),
+    `Update the public file inventory before shipping the ${templateName} template`
+  )
   for (const [name, digest] of Object.entries(manifest.files)) {
     assert.ok(publicFile(name), `Private file in snapshot: ${name}`)
     assert.equal(

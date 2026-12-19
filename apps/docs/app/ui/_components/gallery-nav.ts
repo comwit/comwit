@@ -26,6 +26,7 @@ export function goToGalleryTarget(id: string) {
   if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   target.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
-  if (target.hasAttribute('data-gallery-item')) markArrived(target)
+  const row = target.closest<HTMLElement>('[data-gallery-item]')
+  if (row) markArrived(row)
   return true
 }

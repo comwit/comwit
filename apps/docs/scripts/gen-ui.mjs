@@ -228,9 +228,17 @@ const itemNames = new Set(groups.flatMap((g) => g.items.map((i) => i.name)))
 for (const group of groups)
   if (itemNames.has(group.id))
     throw new Error(`gallery group id "${group.id}" collides with a component anchor`)
+const anchors = new Set([...itemNames, ...groups.map((g) => g.id)])
 for (const group of groups) {
   for (const item of group.items) {
     const spec = specsByName[item.name]
+    if (item.within && !itemNames.has(item.within))
+      throw new Error(`gallery item "${item.name}" is within unknown item "${item.within}"`)
+    for (const anchor of item.anchors ?? []) {
+      if (anchors.has(anchor))
+        throw new Error(`gallery anchor "${anchor}" collides with another anchor`)
+      anchors.add(anchor)
+    }
     const reg = registryOf(item.name)
     const stories = spec?.stories ?? []
     const galleryIndex = Math.max(
@@ -264,6 +272,12 @@ for (const group of groups) {
       ],
       source: reg.source,
       galleryIndex,
+      ...(item.guide ? { guide: item.guide } : null),
+      ...(item.within ? { within: item.within } : null),
+      anchors: [
+        ...group.items.filter((other) => other.within === item.name).map((other) => other.name),
+        ...(item.anchors ?? []),
+      ],
       examples: stories.map((s) => ({
         name: s.name,
         ...(s.description ? { description: s.description } : {}),
@@ -335,6 +349,12 @@ export type Component = {
   credits: { label: string; href: string }[]
   source: string
   galleryIndex: number
+  /** The prose guide of this component. */
+  guide?: string
+  /** The component whose exhibit shows this one. It has no row of its own. */
+  within?: string
+  /** Other ids that lead to this row: the components shown in it, and rows that are gone. */
+  anchors: string[]
   examples: ExampleMeta[]
 }
 export type Group = {
@@ -343,8 +363,6 @@ export type Group = {
   blurb: string
   specimen: boolean
   items: string[]
-  /** The guide page this group belongs to, and the sections of it the sidebar lists. */
-  guide?: { href: string; sections: { id: string; title: string }[] }
 }
 /** value/dark resolve aliases such as var(--ink) to actual values. raw preserves the original declaration. */
 export type TokenDef = {
@@ -364,7 +382,6 @@ export const groups: Group[] = ${JSON.stringify(
       blurb: g.blurb,
       specimen: Boolean(g.specimen),
       items: g.items.map((i) => i.name),
-      ...(g.guide ? { guide: g.guide } : null),
     })),
     null,
     2

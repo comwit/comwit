@@ -3,6 +3,8 @@
 // Every template component must appear exactly once (scripts/gen-ui.mjs checks this).
 //
 // Every item gets its own row (name column + stage), so the sidebar can bring any of them to the top.
+// An item with `within` has no row: it is part of that item's exhibit, and its anchor lands there.
+// `anchors` keeps the ids of rows that are gone working.
 // exhibit: 'phone' renders inside a device frame, 'wide' fills the stage, default is a card (≤576px).
 
 // Comwit UI curates libraries rather than reinventing them. When a component's npm dependencies
@@ -44,6 +46,7 @@ export const groups = [
       },
       {
         name: 'app-screen',
+        within: 'app-shell',
         title: 'App screen',
         exhibit: 'phone',
         summary:
@@ -51,19 +54,22 @@ export const groups = [
       },
       {
         name: 'app-bar',
+        within: 'app-shell',
         title: 'App bar',
         exhibit: 'phone',
         summary: 'Glass top bar. Hides while you scroll down, returns the moment you scroll up.',
       },
       {
         name: 'bottom-nav',
+        within: 'app-shell',
         title: 'Bottom nav',
         exhibit: 'phone',
         summary:
-          'Floating tab capsule. The indicator springs between tabs; the bar shrinks as you scroll.',
+          'Floating glass tab bar. Tap a tab, or slide a lens along the bar to choose one; the bar shrinks as you scroll.',
       },
       {
         name: 'page-transition',
+        within: 'app-shell',
         title: 'Page transition',
         exhibit: 'phone',
         summary:
@@ -71,6 +77,7 @@ export const groups = [
       },
       {
         name: 'bottom-sheet',
+        within: 'app-shell',
         title: 'Bottom sheet',
         exhibit: 'phone',
         summary:
@@ -78,16 +85,10 @@ export const groups = [
       },
       {
         name: 'pull-to-refresh',
+        within: 'app-shell',
         title: 'Pull to refresh',
         exhibit: 'phone',
         summary: 'Pull down at the top to reload. Only the dial moves, so sticky bars stay put.',
-      },
-      {
-        name: 'drag-scroller',
-        title: 'Drag scroller',
-        exhibit: 'wide',
-        summary:
-          'Horizontal rail with drag, flick momentum, wheel and arrow keys. Taps still click.',
       },
     ],
   },
@@ -95,27 +96,23 @@ export const groups = [
     id: 'motion',
     title: 'Motion',
     blurb: 'Things appear, leave and move into place without an animation library.',
-    // The guide this group belongs to. The sidebar lists these sections of it above the group's components.
-    guide: {
-      href: '/ui/docs/motion',
-      sections: [
-        { id: 'appear-and-disappear', title: 'Appear and disappear' },
-        { id: 'lists', title: 'Lists' },
-        { id: 'reorder', title: 'Reorder' },
-        { id: 'layout-switch', title: 'Layout switch' },
-        { id: 'size', title: 'Size' },
-        { id: 'shared-element', title: 'Shared element' },
-        { id: 'presets', title: 'Presets' },
-        { id: 'props', title: 'Props' },
-        { id: 'coming-from-motion', title: 'Coming from Motion' },
-      ],
-    },
     items: [
       {
         name: 'presence',
         title: 'Presence',
         summary:
           'Enter, exit and layout transitions for your own lists, grids and conditional content. Leaving children keep their state, and the container follows its children.',
+        guide: '/ui/docs/motion',
+        anchors: [
+          'appear-and-disappear',
+          'undo',
+          'reorder',
+          'layout-switch',
+          'size',
+          'one-at-a-time',
+          'stagger',
+          'shared-element',
+        ],
       },
     ],
   },
@@ -130,7 +127,7 @@ export const groups = [
         title: 'Chat',
         exhibit: 'phone',
         summary:
-          'Messenger mode keeps you at the bottom; assistant mode lifts your message to the top and streams the answer under it.',
+          'Send a message to see it settle into a bubble. Switch to Assistant to watch the question rise and the answer stream below it.',
       },
     ],
   },
@@ -144,7 +141,7 @@ export const groups = [
         title: 'Glass',
         exhibit: 'wide',
         summary:
-          'Four materials: morphing lens, blur, frosted and fade. Put it under any container.',
+          'A solid slab that bends the page at its rim, plus blur, frosted and fade. Press it and it swells.',
       },
       {
         name: 'dropdown-menu',

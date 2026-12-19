@@ -183,6 +183,7 @@
 }
 .ui-photo::after {
   content: '';
+  pointer-events: none;
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(

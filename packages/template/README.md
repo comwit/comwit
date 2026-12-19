@@ -6,7 +6,7 @@ Create a Next.js app from the maintained [Comwit template](https://github.com/co
 npm create comwit@latest my-app -- --pm pnpm
 ```
 
-Create a shop with product, inventory, cart, order and admin pages:
+Create a shop with administrator-managed banners and collections, category filters, a mobile shopping layout, inventory, orders and checkout:
 
 ```bash
 npm create comwit@latest my-shop -- --shop --pm pnpm

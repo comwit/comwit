@@ -430,6 +430,27 @@ return <Product summary={detail.data} reviews={detail.data.reviews} />
   (`read(lounge)?.overview.data?.blogs.find(...)`). It returns that model's snapshot or `undefined`
   until something else has registered it, and never initializes or observes it.
 
+When a detail screen animates out, the router can clear the ID before the screen leaves.
+In `@comwit/state` 2.8.1 and later, pass `keepPreviousKey` to `.suspend()` during that gap.
+The hook keeps reading its last committed key without starting a request. A pending seed
+upgrade can still finish. A new ID selects its own entry, and a confirmed `null` still means
+the item is missing.
+
+```tsx
+import { keepPreviousKey } from '@comwit/state'
+import { useParams } from 'next/navigation'
+
+function ProductScreen() {
+  const { id } = useParams<{ id?: string }>()
+  const detail = useProduct((s) => s.detail.suspend(id ?? keepPreviousKey))
+  if (id == null && !detail.isSuccess && !detail.data) return null
+  if (!detail.data) return <NotFound />
+  return <h1>{detail.data.title}</h1>
+}
+```
+
+Before the first committed key the query stays idle with initialData. Passing undefined directly still selects the undefined key.
+
 ## Full Example
 
 ```ts

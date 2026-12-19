@@ -16,5 +16,5 @@ allowBuilds:
   '@swc/core': false
 
 minimumReleaseAgeExclude:
-  - '@ssgoi/core@7.3.1'
-  - '@ssgoi/react@7.3.1'
+  - '@ssgoi/core@8.0.0'
+  - '@ssgoi/react@8.0.0'

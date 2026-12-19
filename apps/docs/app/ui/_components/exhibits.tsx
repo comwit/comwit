@@ -6,13 +6,11 @@ import { useTranslations } from 'next-intl'
 import * as React from 'react'
 import {
   ArchiveIcon,
-  ArrowLeftIcon,
   BellIcon,
   BatteryFullIcon,
   CheckIcon,
   CircleIcon,
   ClockIcon,
-  CloudUploadIcon,
   FilmIcon,
   FolderPlusIcon,
   HeartIcon,
@@ -30,7 +28,7 @@ import {
   UploadIcon,
   WifiIcon,
 } from '@comwit/ui/icons'
-import { toast } from '@comwit/ui-templates/toast'
+import { Toast, Toaster, toast } from '@comwit/ui-templates/toast'
 import {
   AppBar,
   AppBarActions,
@@ -44,10 +42,8 @@ import {
   PageTransition,
   axis,
   drill,
-  fade,
   hero,
   sheet,
-  zoom,
   type PageTransitionConfig,
 } from '@comwit/ui-templates/page-transition'
 import {
@@ -81,6 +77,7 @@ import { Button } from '@comwit/ui-templates/button'
 import { Chip } from '@comwit/ui-templates/chip'
 import { ScrollChromeProvider } from '@comwit/ui'
 import { cn } from '@comwit/ui-templates/lib/utils'
+import { EXAMPLES } from '../_generated/examples'
 import {
   COLLECTIONS,
   PHOTOS,
@@ -96,6 +93,13 @@ import {
 // Pass the phone screen as the portal container to keep sheets and scrims inside the device.
 const PhoneScreenContext = React.createContext<HTMLDivElement | null>(null)
 export const usePhoneScreen = () => React.useContext(PhoneScreenContext)
+const PhoneToasterContext = React.createContext('')
+/** Toasts of a phone demo stay on that phone. */
+function usePhoneToast() {
+  const toasterId = React.useContext(PhoneToasterContext)
+  return (title: string, type?: 'success') =>
+    toast.custom((id) => <Toast id={id} type={type} title={title} />, { toasterId, duration: 2200 })
+}
 /** Scroller height: 592px screen minus 34px status bar. Fullscreen canvases use this value. */
 const SCREEN_H = 558
 
@@ -111,6 +115,7 @@ export function PhoneFrame({
   const localize = useCopy()
 
   const [screen, setScreen] = React.useState<HTMLDivElement | null>(null)
+  const toasterId = React.useId()
   return (
     <div className={cn('phone', className)} role="group" aria-label={localize(label)}>
       <div ref={setScreen} className="phone-screen">
@@ -123,7 +128,18 @@ export function PhoneFrame({
             <BatteryFullIcon className="size-4" strokeWidth={2} />
           </span>
         </div>
-        <PhoneScreenContext.Provider value={screen}>{children}</PhoneScreenContext.Provider>
+        <PhoneScreenContext.Provider value={screen}>
+          <PhoneToasterContext.Provider value={toasterId}>{children}</PhoneToasterContext.Provider>
+        </PhoneScreenContext.Provider>
+        {/* The screen is transformed, so the fixed toaster lands inside the device. */}
+        <Toaster
+          id={toasterId}
+          position="top-center"
+          swipeDirections={['top']}
+          offset={{ top: 42 }}
+          mobileOffset={{ top: 42, left: 12, right: 12 }}
+          style={{ '--width': '256px' } as React.CSSProperties}
+        />
         <div className="phone-home" aria-hidden="true" />
       </div>
     </div>
@@ -164,12 +180,14 @@ function PhoneScreen({
   resetScroll = true,
 }: {
   children: React.ReactNode
-  onRefresh?: () => Promise<unknown>
+  /** Resolves to what the phone says when it is done. */
+  onRefresh?: () => Promise<string>
   resetKey?: unknown
   /** Disable when page transitions manage scroll restoration and resets themselves. */
   resetScroll?: boolean
 }) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const notify = usePhoneToast()
   React.useEffect(() => {
     if (resetScroll) scrollRef.current?.scrollTo({ top: 0 })
   }, [resetKey, resetScroll])
@@ -179,7 +197,9 @@ function PhoneScreen({
       <PullToRefresh
         ref={scrollRef}
         enabled={Boolean(onRefresh)}
-        onRefresh={onRefresh ?? (() => undefined)}
+        onRefresh={async () => {
+          if (onRefresh) notify(await onRefresh(), 'success')
+        }}
       >
         {children}
       </PullToRefresh>
@@ -217,7 +237,7 @@ function MobileShell({
   path: string
   routeKey?: string
   config: PageTransitionConfig
-  onRefresh?: () => Promise<unknown>
+  onRefresh?: () => Promise<string>
   footer?: React.ReactNode
   children: React.ReactNode
 }) {
@@ -245,7 +265,7 @@ function MobileShell({
 
 function Img(props: React.ComponentProps<'img'>) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img alt="" decoding="async" {...props} />
+  return <img alt="" decoding="async" draggable={false} {...props} />
 }
 
 /** Four-color pinwheel logo. */
@@ -279,6 +299,8 @@ function TopAppBar({
   behavior?: AppBarBehavior
 }) {
   const localize = useCopy()
+  const notify = usePhoneToast()
+  const done = React.useContext(ShellStepContext)
 
   const copy = useTranslations('Copy')
 
@@ -293,7 +315,7 @@ function TopAppBar({
           variant="ghost"
           size="icon"
           aria-label={copy('text165')}
-          onClick={onAdd ?? (() => toast(localize('Add')))}
+          onClick={onAdd ?? (() => notify(localize('Add')))}
         >
           <PlusIcon />
         </Button>
@@ -302,7 +324,10 @@ function TopAppBar({
           size="icon"
           aria-label={copy('text166')}
           className="relative"
-          onClick={() => toast(localize('Backup complete'))}
+          onClick={() => {
+            notify(localize('Backup complete'), 'success')
+            done('toast')
+          }}
         >
           <BellIcon />
           <span className="absolute top-2 right-2.5 size-2 rounded-full bg-destructive" />
@@ -312,7 +337,7 @@ function TopAppBar({
           size="none"
           type="button"
           aria-label={copy('text167')}
-          onClick={() => toast(localize('Account'))}
+          onClick={() => notify(localize('Account'))}
           className="ml-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-caption font-semibold text-primary-foreground"
         >
           D
@@ -430,6 +455,7 @@ const UTILITIES = [
 
 function CollectionsTab({ onOpen }: { onOpen: (collection: Collection) => void }) {
   const localize = useCopy()
+  const notify = usePhoneToast()
 
   return (
     <div className="space-y-4 px-gutter py-4">
@@ -440,7 +466,7 @@ function CollectionsTab({ onOpen }: { onOpen: (collection: Collection) => void }
             size="none"
             key={label}
             type="button"
-            onClick={() => toast(localize(label))}
+            onClick={() => notify(localize(label))}
             className="flex items-center justify-start gap-3 rounded-pill bg-muted px-4 py-3 text-left text-label font-medium text-foreground transition-colors duration-fast hover:bg-accent"
           >
             <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -534,21 +560,17 @@ function PhotoDetailPage({ photo, onBack }: { photo: Photo; onBack: () => void }
 
   return (
     <div className="relative flex flex-1 flex-col bg-background">
-      <GlassButton
-        shape="circle"
-        shadow={false}
+      <AppBarBackButton
         aria-label={copy('text173')}
         onClick={onBack}
-        className="absolute top-3 left-3 z-raised size-10"
-      >
-        <ArrowLeftIcon className="size-5" />
-      </GlassButton>
-      <section className="w-full bg-background py-4" style={{ height: SCREEN_H }}>
+        className="absolute top-3 left-3 z-raised"
+      />
+      <section className="w-full" style={{ height: SCREEN_H }}>
         <Img
           src={photo.src}
           width={photo.width}
           height={photo.height}
-          className="block h-full w-full object-contain"
+          className="block h-full w-full object-cover"
           data-hero-enter-key={photo.id}
           data-zoom-enter-key={photo.id}
         />
@@ -617,6 +639,7 @@ function CollectionDetailPage({
   behavior?: AppBarBehavior
 }) {
   const localize = useCopy()
+  const notify = usePhoneToast()
 
   const copy = useTranslations('Copy')
 
@@ -630,7 +653,7 @@ function CollectionDetailPage({
             variant="ghost"
             size="icon"
             aria-label={copy('text180')}
-            onClick={() => toast(localize('More'))}
+            onClick={() => notify(localize('More'))}
           >
             <MoreVerticalIcon />
           </Button>
@@ -654,6 +677,7 @@ const COLLAGE_SECTIONS = ['Today', 'Yesterday', 'Thursday'] as const
 /** Collage creation sheet above the Create tab. Select photos, then Create. */
 function CollagePage({ onClose }: { onClose: () => void }) {
   const localize = useCopy()
+  const notify = usePhoneToast()
 
   const copy = useTranslations('Copy')
 
@@ -681,7 +705,7 @@ function CollagePage({ onClose }: { onClose: () => void }) {
             size="sm"
             disabled={picked.length === 0}
             onClick={() => {
-              toast.success(copy('collageCreated', { count: picked.length }))
+              notify(copy('collageCreated', { count: picked.length }), 'success')
               onClose()
             }}
           >
@@ -753,7 +777,7 @@ function CollagePage({ onClose }: { onClose: () => void }) {
           variant="secondary"
           size="icon"
           aria-label={copy('text186')}
-          onClick={() => toast(localize('Resize'))}
+          onClick={() => notify(localize('Resize'))}
           className="absolute right-4 bottom-6 size-12 rounded-card shadow-raised"
         >
           <Maximize2Icon />
@@ -799,6 +823,7 @@ function CreateSheet({
   onCollage?: () => void
 }) {
   const localize = useCopy()
+  const notify = usePhoneToast()
 
   const screen = usePhoneScreen()
   return (
@@ -816,7 +841,7 @@ function CreateSheet({
                 variant="ghost"
                 className="justify-start"
                 onClick={() =>
-                  label === 'Collage' && onCollage ? onCollage() : toast(localize(label))
+                  label === 'Collage' && onCollage ? onCollage() : notify(localize(label))
                 }
               >
                 <Icon />
@@ -838,6 +863,7 @@ function SearchSheet({
   onOpenChange: (open: boolean) => void
 }) {
   const localize = useCopy()
+  const notify = usePhoneToast()
 
   const screen = usePhoneScreen()
   return (
@@ -853,7 +879,7 @@ function SearchSheet({
         </BottomSheetHeader>
         <div className="flex shrink-0 flex-wrap gap-2 px-5 pb-3">
           {SEARCH_CHIPS.map((c) => (
-            <Chip key={c} size="sm" onClick={() => toast(localize(c))}>
+            <Chip key={c} size="sm" onClick={() => notify(localize(c))}>
               <Copy text={c} />
             </Chip>
           ))}
@@ -869,7 +895,7 @@ function SearchSheet({
                   variant="plain"
                   size="none"
                   type="button"
-                  onClick={() => toast(localize(term))}
+                  onClick={() => notify(localize(term))}
                   className="flex w-full items-center justify-start gap-3 rounded-control px-2 py-2.5 text-left text-label text-foreground transition-colors duration-fast hover:bg-accent"
                 >
                   <ClockIcon className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -901,14 +927,45 @@ const APP_TRANSITIONS: PageTransitionConfig = {
   ],
 }
 
+/** What to try on the phone, one part of the shell per line. `name` is the component whose code the line opens. */
+export const SHELL_STEPS = [
+  { name: 'bottom-nav', label: 'Tap a tab, or slide along the bar' },
+  { name: 'page-transition', label: 'Open a photo' },
+  { name: 'app-bar', label: 'Go back' },
+  { name: 'app-screen', label: 'Open a collection' },
+  { name: 'bottom-sheet', label: 'Tap + to open a sheet' },
+  { name: 'toast', label: 'Tap the bell for a toast' },
+  { name: 'pull-to-refresh', label: 'Pull down from the top' },
+] as const
+type ShellStep = (typeof SHELL_STEPS)[number]['name']
+/** Reports a step the visitor just did, so the list beside the phone can tick it. */
+export const ShellStepContext = React.createContext<(step: ShellStep) => void>(() => undefined)
+
 export function AppShellExhibit() {
+  const done = React.useContext(ShellStepContext)
   const copy = useTranslations('Copy')
+  const localize = useCopy()
 
   const router = useMiniRouter('/')
   const { path } = router
   const [create, setCreate] = React.useState(false)
   const [search, setSearch] = React.useState(false)
-  const openPhoto = (p: Photo) => router.push(`/p/${p.id}`)
+  const openPhoto = (p: Photo) => {
+    done('page-transition')
+    router.push(`/p/${p.id}`)
+  }
+  const goBack = () => {
+    done('app-bar')
+    router.back()
+  }
+  const changeTab = (to: string) => {
+    done('bottom-nav')
+    router.replace(to)
+  }
+  const openCreate = () => {
+    done('bottom-sheet')
+    setCreate(true)
+  }
 
   return (
     <MobileShell
@@ -917,21 +974,22 @@ export function AppShellExhibit() {
       routeKey={isTab(path) ? 'tabs' : undefined}
       config={APP_TRANSITIONS}
       onRefresh={() =>
-        new Promise<void>((done) =>
+        new Promise<string>((resolve) =>
           setTimeout(() => {
-            toast.success('Backed up')
-            done()
+            done('pull-to-refresh')
+            resolve(localize('Backup complete'))
           }, 900)
         )
       }
     >
       {path.startsWith('/p/') ? (
-        <PhotoDetailPage photo={photoById(path.slice(3))} onBack={router.back} />
+        <PhotoDetailPage photo={photoById(path.slice(3))} onBack={goBack} />
       ) : path.startsWith('/c/') ? (
         <CollectionDetailPage
           collection={collectionById(path.slice(3))}
-          onBack={router.back}
+          onBack={goBack}
           onOpen={openPhoto}
+          behavior="reveal"
         />
       ) : path === '/collage' ? (
         <CollagePage onClose={router.back} />
@@ -939,19 +997,24 @@ export function AppShellExhibit() {
         // Persistent tab shell: app bar and floating tab bar survive while the inner boundary switches pages.
         // The app bar sits above the inner boundary, which needs its own relative parent.
         <>
-          <TopAppBar onAdd={() => setCreate(true)} />
+          <TopAppBar onAdd={openCreate} behavior="reveal" />
           <div className="relative flex flex-1 flex-col">
             <PageBoundary path={path} className="flex-1 bg-background">
               {path === '/' ? (
                 <PhotosTab onOpen={openPhoto} />
               ) : path === '/collections' ? (
-                <CollectionsTab onOpen={(c) => router.push(`/c/${c.id}`)} />
+                <CollectionsTab
+                  onOpen={(c) => {
+                    done('app-screen')
+                    router.push(`/c/${c.id}`)
+                  }}
+                />
               ) : (
                 <CreateTab onCollage={() => router.push('/collage')} />
               )}
             </PageBoundary>
           </div>
-          <PhotosNav value={path} onChange={router.replace} onSearch={() => setSearch(true)} />
+          <PhotosNav value={path} onChange={changeTab} onSearch={() => setSearch(true)} />
           <CreateSheet
             open={create}
             onOpenChange={setCreate}
@@ -961,244 +1024,6 @@ export function AppShellExhibit() {
         </>
       )}
     </MobileShell>
-  )
-}
-
-/* ── Page transition — one photo, four ways in ──────────────────────── */
-
-const EFFECTS = {
-  hero: { label: 'Hero', rule: { from: '/', to: '/p/*', transition: hero({ type: 'fade' }) } },
-  zoom: { label: 'Zoom', rule: { from: '/', to: '/p/*', transition: zoom({ type: 'expand' }) } },
-  drill: { label: 'Drill', rule: { on: '/p/**', transition: drill() } },
-  fade: { label: 'Fade', rule: { from: '/', to: '/p/*', transition: fade() } },
-} as const
-type Effect = keyof typeof EFFECTS
-
-export function PageTransitionExhibit() {
-  const localize = useCopy()
-
-  const copy = useTranslations('Copy')
-
-  const [effect, setEffect] = React.useState<Effect>('hero')
-  const router = useMiniRouter('/')
-  const config = React.useMemo<PageTransitionConfig>(
-    () => ({ transitions: [EFFECTS[effect].rule] }),
-    [effect]
-  )
-  return (
-    <MobileShell
-      label={copy('text192')}
-      path={router.path}
-      config={config}
-      footer={
-        <SegmentedControl<Effect>
-          aria-label={copy('text193')}
-          value={effect}
-          onValueChange={setEffect}
-          options={(Object.keys(EFFECTS) as Effect[]).map((key) => ({
-            label: localize(EFFECTS[key].label),
-            value: key,
-          }))}
-        />
-      }
-    >
-      {router.path.startsWith('/p/') ? (
-        <PhotoDetailPage photo={photoById(router.path.slice(3))} onBack={router.back} />
-      ) : (
-        <>
-          <TopAppBar />
-          <PhotoGrid photos={PHOTOS} onOpen={(p) => router.push(`/p/${p.id}`)} />
-        </>
-      )}
-    </MobileShell>
-  )
-}
-
-/* ── Bottom sheet ───────────────────────────────────────────────────── */
-
-const NO_TRANSITIONS: PageTransitionConfig = { transitions: [] }
-
-export function BottomSheetExhibit() {
-  const localize = useCopy()
-
-  const copy = useTranslations('Copy')
-
-  const [create, setCreate] = React.useState(false)
-  const [search, setSearch] = React.useState(false)
-  return (
-    <MobileShell
-      label={copy('text194')}
-      path="/"
-      config={NO_TRANSITIONS}
-      footer="Tap + or Search. Drag the handle down, or tap it, to close."
-    >
-      <TopAppBar onAdd={() => setCreate(true)} />
-      <div className="flex-1">
-        <PhotoGrid
-          photos={PHOTOS}
-          keyed={false}
-          onOpen={(p) => toast(localize(p.description ?? p.takenAt))}
-        />
-      </div>
-      <PhotosNav value="/" onChange={() => undefined} onSearch={() => setSearch(true)} />
-      <CreateSheet open={create} onOpenChange={setCreate} />
-      <SearchSheet open={search} onOpenChange={setSearch} />
-    </MobileShell>
-  )
-}
-
-/* ── App bar ────────────────────────────────────────────────────────── */
-
-export function AppBarExhibit() {
-  const localize = useCopy()
-
-  const copy = useTranslations('Copy')
-
-  const [mode, setMode] = React.useState<AppBarBehavior>('reveal')
-  return (
-    <PhoneStage
-      label={copy('text195')}
-      footer={
-        <SegmentedControl<AppBarBehavior>
-          aria-label={copy('text196')}
-          value={mode}
-          onValueChange={setMode}
-          options={[
-            { label: localize('Reveal'), value: 'reveal' },
-            { label: localize('Pinned'), value: 'pinned' },
-            { label: localize('Flow'), value: 'flow' },
-          ]}
-        />
-      }
-    >
-      <PhoneScreen resetKey={mode}>
-        {/* The full library is taller than the screen to demonstrate the app bar hiding and revealing on scroll. */}
-        <TopAppBar behavior={mode} />
-        <p className="px-gutter pt-1 pb-2 text-title-sm text-foreground">
-          <Copy id="text197" />
-        </p>
-        <div className="pb-8">
-          <PhotoGrid
-            photos={PHOTOS}
-            keyed={false}
-            onOpen={(p) => toast(localize(p.description ?? p.takenAt))}
-          />
-        </div>
-      </PhoneScreen>
-    </PhoneStage>
-  )
-}
-
-/* ── Bottom nav ─────────────────────────────────────────────────────── */
-
-export function BottomNavExhibit() {
-  const localize = useCopy()
-
-  const copy = useTranslations('Copy')
-
-  const [tab, setTab] = React.useState('/')
-  return (
-    <PhoneStage label={copy('text198')} footer="Tap a tab. Scroll to shrink the bar.">
-      <PhoneScreen resetKey={tab}>
-        <TopAppBar behavior="flow" />
-        <div className="flex-1 pb-4">
-          {tab === '/' ? (
-            <PhotoGrid
-              photos={PHOTOS}
-              keyed={false}
-              onOpen={(p) => toast(localize(p.description ?? p.takenAt))}
-            />
-          ) : tab === '/collections' ? (
-            <CollectionsTab onOpen={(c) => toast(localize(c.name))} />
-          ) : tab === '/create' ? (
-            <CreateTab onCollage={() => toast(localize('Collage'))} />
-          ) : (
-            <div className="space-y-4 px-gutter py-4">
-              <div className="flex h-11 items-center gap-2 rounded-pill bg-muted px-4 text-label text-muted-foreground">
-                <SearchIcon className="size-4" aria-hidden="true" />
-                <Copy id="text185" />{' '}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {SEARCH_CHIPS.map((c) => (
-                  <Chip key={c} size="sm" onClick={() => toast(localize(c))}>
-                    <Copy text={c} />
-                  </Chip>
-                ))}
-              </div>
-              <PhotoGrid
-                photos={PHOTOS.slice(0, 9)}
-                keyed={false}
-                onOpen={(p) => toast(localize(p.description ?? p.takenAt))}
-              />
-            </div>
-          )}
-        </div>
-        <BottomNav value={tab} onValueChange={setTab}>
-          {NAV_TABS.map((t) => (
-            <BottomNavItem key={t.value} value={t.value} label={localize(t.label)} icon={t.icon} />
-          ))}
-        </BottomNav>
-      </PhoneScreen>
-    </PhoneStage>
-  )
-}
-
-/* ── Pull to refresh ────────────────────────────────────────────────── */
-
-export function PullToRefreshExhibit() {
-  const localize = useCopy()
-
-  const copy = useTranslations('Copy')
-
-  const [photos, setPhotos] = React.useState<Photo[]>(() => PHOTOS.slice(3))
-  const next = React.useRef(0)
-  const refresh = () =>
-    new Promise<void>((done) =>
-      setTimeout(() => {
-        const incoming = PHOTOS.slice(next.current % 3, (next.current % 3) + 1)
-        next.current += 1
-        setPhotos((list) => [
-          ...incoming.map((p) => ({ ...p, id: `${p.id}-${Date.now()}` })),
-          ...list,
-        ])
-        toast.success('1 photo backed up')
-        done()
-      }, 1100)
-    )
-  return (
-    <PhoneStage label={copy('text199')} footer="Drag down from the top with a finger or the mouse.">
-      <PhoneScreen onRefresh={refresh}>
-        <AppBar behavior="pinned">
-          <Pinwheel className="ml-1 size-7 shrink-0" />
-          <AppBarTitle className="text-label font-medium text-soft-foreground">
-            <Copy id="text164" />
-          </AppBarTitle>
-          <AppBarActions>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={copy('text200')}
-              onClick={() => toast(localize('Backing up…'))}
-            >
-              <CloudUploadIcon />
-            </Button>
-          </AppBarActions>
-        </AppBar>
-        <p className="px-gutter pt-1 pb-2 text-title-sm text-foreground">
-          <Copy id="text197" />
-        </p>
-        <div className="grid grid-cols-3 gap-[2px] bg-background pb-8">
-          {photos.map((p) => (
-            <div
-              key={p.id}
-              className="relative aspect-square bg-muted animate-in fade-in-0 zoom-in-95"
-            >
-              <Img src={p.thumb} loading="lazy" className="h-full w-full object-cover" />
-            </div>
-          ))}
-        </div>
-      </PhoneScreen>
-    </PhoneStage>
   )
 }
 
@@ -1519,13 +1344,36 @@ export function ChatExhibit() {
   )
 }
 
+/* ── Presence ───────────────────────────────────────────────────────── */
+
+const PRESENCE_STORIES = ['List', 'Reorder', 'Steps', 'Tabs'] as const
+type PresenceStory = (typeof PRESENCE_STORIES)[number]
+
+/** One component, four situations to switch between. */
+export function PresenceExhibit() {
+  const localize = useCopy()
+  const copy = useTranslations('Copy')
+  const [story, setStory] = React.useState<PresenceStory>('List')
+  const example = EXAMPLES.presence?.find((entry) => entry.name === story)
+  return (
+    <div className="flex w-full flex-col items-center gap-6">
+      <SegmentedControl<PresenceStory>
+        aria-label={copy('text193')}
+        value={story}
+        onValueChange={setStory}
+        options={PRESENCE_STORIES.map((name) => ({ value: name, label: localize(name) }))}
+      />
+      <div className="grid min-h-72 w-full place-items-center">
+        {example ? <example.Render key={story} /> : null}
+      </div>
+    </div>
+  )
+}
+
 /** Exhibit used in a gallery card instead of a spec example. */
 export const EXHIBITS: Record<string, React.ComponentType> = {
-  'app-bar': AppBarExhibit,
-  'bottom-nav': BottomNavExhibit,
-  'page-transition': PageTransitionExhibit,
-  'bottom-sheet': BottomSheetExhibit,
-  'pull-to-refresh': PullToRefreshExhibit,
+  'app-shell': AppShellExhibit,
+  presence: PresenceExhibit,
   chat: ChatExhibit,
   glass: GlassExhibit,
 }

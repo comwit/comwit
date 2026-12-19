@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl'
 import { Copy, useCopy } from '@/i18n/copy'
 
 import * as React from 'react'
-import { ChevronDownIcon, Code2Icon } from '@comwit/ui/icons'
+import Link from 'next/link'
+import { CheckIcon, ChevronDownIcon, Code2Icon } from '@comwit/ui/icons'
 import { Button } from '@comwit/ui-templates/button'
 import {
   Sheet,
@@ -24,7 +25,7 @@ import { byName, groups, type Component } from '../_generated/catalog'
 import { EXAMPLES } from '../_generated/examples'
 import { CliCommand } from './cli-command'
 import { CodeBlock } from './code-block'
-import { EXHIBITS } from './exhibits'
+import { EXHIBITS, SHELL_STEPS, ShellStepContext } from './exhibits'
 import { markArrived } from './gallery-nav'
 
 const CodeContext = React.createContext<(name: string) => void>(() => undefined)
@@ -96,43 +97,118 @@ function CodeButton({ name, className }: { name: string; className?: string }) {
 /**
  * One row per item: name on the left, live exhibit on the right. Separate vertical positions let sidebar selections align each item to the top.
  */
-function ItemInfo({ component: c, sticky }: { component: Component; sticky?: boolean }) {
+function ItemInfo({
+  component: c,
+  sticky,
+  children,
+}: {
+  component: Component
+  sticky?: boolean
+  children?: React.ReactNode
+}) {
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-2 md:block',
         // Keep names sticky below the header beside tall phone exhibits.
         sticky && 'md:sticky md:top-[calc(var(--site-header-height)+24px)] md:self-start'
       )}
     >
-      <div className="min-w-0">
-        <h3 id={`${c.name}-title`} className="text-title-sm text-foreground">
-          <Copy text={c.title} />
-        </h3>
-        <Credits component={c} className="mt-1" />
+      <div className="flex items-start justify-between gap-2 md:block">
+        <div className="min-w-0">
+          <h3 id={`${c.name}-title`} className="text-title-sm text-foreground">
+            <Copy text={c.title} />
+          </h3>
+          {c.guide && (
+            <Link
+              href={c.guide}
+              className="mt-1 inline-block text-caption font-medium text-soft-foreground underline decoration-border underline-offset-[3px] transition-colors duration-fast hover:text-primary hover:decoration-primary"
+            >
+              <Copy text="Guide" />
+            </Link>
+          )}
+          <Credits component={c} className="mt-1" />
+        </div>
+        <CodeButton name={c.name} className="md:mt-2 md:-ml-3" />
       </div>
-      <CodeButton name={c.name} className="md:mt-2 md:-ml-3" />
+      {children}
     </div>
   )
 }
 
+/** Things to try on the phone. A line ticks itself once it is done; its button opens that part's code. */
+function ShellSteps({ done }: { done: ReadonlySet<string> }) {
+  const copy = useTranslations('Copy')
+  const localize = useCopy()
+  const openCode = React.useContext(CodeContext)
+  return (
+    <ol className="mt-4 grid gap-x-6 sm:grid-cols-2 md:grid-cols-1">
+      {SHELL_STEPS.map(({ name, label }) => (
+        <li key={name} className="flex min-h-9 items-center gap-2.5 text-body-sm">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'grid size-5 shrink-0 place-items-center rounded-full border transition-colors duration-base',
+              done.has(name)
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border-strong text-transparent'
+            )}
+          >
+            <CheckIcon className="size-3" strokeWidth={3} />
+          </span>
+          <span className={cn('min-w-0 flex-1', done.has(name) && 'text-muted-foreground')}>
+            <Copy text={label} />
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
+            onClick={() => openCode(name)}
+            aria-label={copy('codeAndInstall', { name: localize(byName[name].title) })}
+          >
+            <Code2Icon />
+          </Button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Ids that also lead to this row, so links to parts and to rows that are gone still land here. */
+function Anchors({ ids }: { ids: string[] }) {
+  return ids.map((id) => (
+    <span key={id} id={id} aria-hidden="true" className="pointer-events-none absolute top-0" />
+  ))
+}
+
 const ROW = 'grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8'
 
-/** Exhibit row: name plus a phone, panel, or card on a gray stage. */
+/** Exhibit row: name plus a phone, panel, or card on a framed stage. Gray fills are part of many components, so the stage is not gray. */
 function GalleryCard({ component: c }: { component: Component }) {
   const tall = c.exhibit === 'phone'
+  // Glass over a flat gray looks like any white panel.
+  const photo = c.group === 'surfaces' && c.exhibit === 'card'
+  const [done, setDone] = React.useState<ReadonlySet<string>>(() => new Set())
+  const markDone = React.useCallback(
+    (step: string) => setDone((steps) => (steps.has(step) ? steps : new Set(steps).add(step))),
+    []
+  )
   return (
     <article
       id={c.name}
       data-gallery-item
       aria-labelledby={`${c.name}-title`}
-      className={cn(ROW, 'border-t border-border py-8')}
+      className={cn(ROW, 'relative border-t border-border py-8')}
     >
-      <ItemInfo component={c} sticky={tall} />
+      <Anchors ids={c.anchors} />
+      <ItemInfo component={c} sticky={tall}>
+        {c.name === 'app-shell' ? <ShellSteps done={done} /> : null}
+      </ItemInfo>
       <div
         data-gallery-stage="card"
+        data-tone={photo ? 'sea' : undefined}
         className={cn(
-          'flex min-w-0 items-center justify-center overflow-hidden rounded-card bg-muted',
+          'flex min-w-0 items-center justify-center overflow-hidden rounded-card',
+          photo ? 'ui-photo' : 'border border-border bg-background',
           // Fix the phone stage height: 612px phone, 36px footer, and padding. Every exhibit uses the same rectangle.
           tall
             ? 'h-[732px] px-4 py-8'
@@ -142,7 +218,9 @@ function GalleryCard({ component: c }: { component: Component }) {
         )}
       >
         <div className={cn('flex w-full justify-center', c.exhibit === 'card' && 'max-w-xl')}>
-          <Preview name={c.name} />
+          <ShellStepContext.Provider value={markDone}>
+            <Preview name={c.name} />
+          </ShellStepContext.Provider>
         </div>
       </div>
     </article>
@@ -181,6 +259,7 @@ function ComponentSheet({ name, onClose }: { name: string | null; onClose: () =>
     <Sheet open={Boolean(name)} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
+        glassVariant="frosted"
         closeLabel={copy('closeOverlay')}
         className="w-full gap-0 p-0 sm:max-w-2xl"
       >
@@ -213,7 +292,7 @@ function ComponentSheet({ name, onClose }: { name: string | null; onClose: () =>
                       </p>
                     )}
                   </div>
-                  <div className="flex min-h-40 items-center justify-center overflow-x-auto rounded-card bg-muted p-6">
+                  <div className="flex min-h-40 items-center justify-center overflow-x-auto rounded-card border border-border bg-background p-6">
                     <ex.Render />
                   </div>
                   <Collapsible>
@@ -276,12 +355,13 @@ export function Gallery() {
   // Highlight destinations reached through external page links such as /ui/components#toast.
   React.useEffect(() => {
     const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
-    if (target?.hasAttribute('data-gallery-item')) markArrived(target)
+    const row = target?.closest<HTMLElement>('[data-gallery-item]')
+    if (row) markArrived(row)
   }, [])
   return (
     <CodeContext.Provider value={setOpen}>
       {groups.map((g) => {
-        const items = g.items.map((n) => byName[n])
+        const items = g.items.map((n) => byName[n]).filter((c) => !c.within)
         return (
           <section
             key={g.id}
