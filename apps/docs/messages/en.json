@@ -445,13 +445,13 @@
     "gallery70": "Data table",
     "gallery71": "Server pagination with skeleton rows and a quiet refetch badge. The height never jumps.",
     "gallery72": "Toolbar editor",
-    "gallery73": "Markdown in and out, with a formatting toolbar, autosave and image uploads.",
-    "gallery123": "Markdown editor",
+    "gallery73": "Markdown in and out, with a formatting toolbar, callouts, toggles, autosave and image uploads.",
+    "gallery129": "Markdown editor",
     "gallery124": "The same editor without a toolbar: markdown shortcuts format as you type.",
     "gallery125": "Block editor",
-    "gallery126": "Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads.",
+    "gallery126": "Blocks with a / menu and drag handles: callouts, toggles, tables, resizable images, mentions, math and file uploads.",
     "gallery127": "Markdown viewer",
-    "gallery128": "Renders saved markdown in the editors’ typography, with optional code highlighting.",
+    "gallery128": "Renders saved markdown in the editors’ typography: callouts, toggles, captions and optional code highlighting.",
     "gallery74": "Basics",
     "gallery75": "The everyday parts, styled with the same tokens.",
     "gallery76": "Button",
@@ -746,7 +746,9 @@
     "polish149": "Slash items",
     "polish150": "Custom links",
     "polish151": "Code highlight",
-    "polish152": "Live preview"
+    "polish152": "Live preview",
+    "polish153": "Blocks",
+    "polish154": "Manual save"
   },
   "Locale": {
     "switch": "Switch to Korean"
@@ -934,6 +936,9 @@
     "example179": "Renders saved markdown in the editors’ typography: checklists, tables, code, sized images with captions and attachment cards.",
     "example180": "components replaces how tags render. Internal links go through your router; external links still open in a new tab.",
     "example181": "highlight takes a rehype plugin such as rehype-highlight; colors follow the kit tokens in light and dark.",
-    "example182": "MarkdownEditor onChange feeds MarkdownViewer, which renders the same markdown beside it."
+    "example182": "MarkdownEditor onChange feeds MarkdownViewer, which renders the same markdown beside it.",
+    "example183": "Every block in one document: headings, inline marks, quote, callout, toggle, lists, checklist, divider, table, code, an image with a caption (drag its edges to resize) and a file.",
+    "example184": "autosave={false} saves only when save() is called. The save status still follows the unsaved input, so a Save button knows when it has work to do.",
+    "example185": "Markdown editor with a formatting toolbar, including callouts and toggles. Reads and writes markdown."
   }
 }

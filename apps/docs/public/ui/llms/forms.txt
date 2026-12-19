@@ -49,7 +49,7 @@ Read this when building a form or settings screen, picking dates, times or month
   npm: @comwit/ui, @tanstack/react-table, class-variance-authority, clsx, tailwind-merge.
   Built on TanStack Table.
 
-- toolbar-editor: Markdown in and out, with a formatting toolbar, autosave and image uploads.
+- toolbar-editor: Markdown in and out, with a formatting toolbar, callouts, toggles, autosave and image uploads.
   Add: npx comwit-ui@latest add toolbar-editor
   Import: import { ToolbarEditor } from '@/components/ui/toolbar-editor'
   Also copies: button, glass, input, interaction, markdown-styles, overlay-motion, popover, separator, ui-text, utils.
@@ -63,14 +63,14 @@ Read this when building a form or settings screen, picking dates, times or month
   npm: @comwit/ui, @tiptap/extension-image, @tiptap/extension-link, @tiptap/extension-list, @tiptap/extension-placeholder, @tiptap/extension-table, @tiptap/markdown, @tiptap/pm, @tiptap/react, @tiptap/starter-kit, class-variance-authority, clsx, tailwind-merge.
   Built on Tiptap.
 
-- block-editor: Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads.
+- block-editor: Blocks with a / menu and drag handles: callouts, toggles, tables, resizable images, mentions, math and file uploads.
   Add: npx comwit-ui@latest add block-editor
   Import: import { BlockEditor } from '@/components/ui/block-editor'
   Also copies: button, interaction, markdown-styles, ui-text, utils.
   npm: @codemirror/language, @comwit/ui, @lezer/highlight, @milkdown/crepe, @milkdown/kit, class-variance-authority, clsx, tailwind-merge.
   Built on Milkdown.
 
-- markdown-viewer: Renders saved markdown in the editors’ typography, with optional code highlighting.
+- markdown-viewer: Renders saved markdown in the editors’ typography: callouts, toggles, captions and optional code highlighting.
   Add: npx comwit-ui@latest add markdown-viewer
   Import: import { MarkdownViewer } from '@/components/ui/markdown-viewer'
   Also copies: interaction, markdown-styles, utils.

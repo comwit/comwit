@@ -6,9 +6,9 @@ Read this when a screen needs rich text input or shows text written in one. Inde
 
 Every editor reads and writes a markdown string, so the stored format does not change when you switch editors. Install only the item you use; each brings its own engine.
 
-- ToolbarEditor: a formatting toolbar. Comments, posts and form fields where people expect buttons.
+- ToolbarEditor: a formatting toolbar, including callout and toggle buttons. Comments, posts and form fields where people expect buttons.
 - MarkdownEditor: the same Tiptap editor without a toolbar; markdown shortcuts format as you type. Compact inputs and people who know markdown.
-- BlockEditor: Milkdown Crepe blocks with a / menu, drag handles, tables, code, math, image and file blocks and @ mentions. Long documents and notes.
+- BlockEditor: Milkdown Crepe blocks with a / menu, drag handles, callouts, toggles, tables, code, math, resizable image blocks, file blocks and @ mentions. Long documents and notes.
 - MarkdownViewer: renders saved markdown read-only, in the editors' typography. Use it wherever content is only shown; it works in server components.
 
 ## Rules
@@ -16,10 +16,13 @@ Every editor reads and writes a markdown string, so the stored format does not c
 - The three editors share their props (EditorCommonProps from @comwit/ui/editor) and their ref (EditorHandle: getMarkdown(), getHTML(), save(), focus()). Read the copied file for the rest: ToolbarEditor's toolbar; BlockEditor's features, slashItems, mentions, onFileUpload, imageMaxWidth and attachment.
 - defaultValue is read on mount; remount with key to load another document. value applies newer markdown from outside only while nothing is unsaved. onChange runs after user input only.
 - onSave turns on autosave: it runs saveDelay ms (800) after typing stops, retries saveRetry times (3), and one save runs at a time. onSaveStatusChange reports 'saved', 'dirty', 'saving' or 'error'; ref.save() saves now and rejects when every retry failed.
+- autosave={false} keeps onSave from running by itself: it runs only when ref.save() is called, from a Save button or a shortcut. The save status, draftKey and warnOnLeave keep tracking unsaved input, so disable the button while the status is 'saved'.
 - When onSave returns a string, it is taken as what the server stored, and input typed during the request is merged into it. Return the stored body when the server can change it.
 - draftKey keeps unsaved input in localStorage and restores it on the next mount. Use one key per document, such as `post:${post.id}`. warnOnLeave warns before the page unloads with unsaved input.
 - onImageUpload(file) uploads pasted, dropped and picked images and resolves with a URL or { url, width, height, renditions }; without it images go in by URL. onImageUploadError reports failures. BlockEditor's onFileUpload(file) resolves with a URL and turns other files into attachment cards.
-- MarkdownViewer does not render raw HTML. components replaces how tags render (send internal links through your router's Link); highlight takes a rehype plugin such as rehype-highlight, installed separately.
+- Blocks are stored as plain markdown, the same in every editor and the viewer. Callout: a quote whose first line is [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION]. Toggle: <details>, then <summary>Title</summary> (plain text), a blank line, markdown, a blank line, </details>. Image: ![](url#WxHwPX "caption"), where the fragment holds the intrinsic size and the resized width. Attachment: [name](url "cw-file:<mime>:<size>"). Write these forms when generating content for an editor; do not invent other syntax.
+- In the editors a click on a callout's icon switches its kind, and opening or closing a toggle is not an edit: it is not saved and adds no undo step.
+- MarkdownViewer renders callouts and toggles (as native <details>, no script) but no other raw HTML. components replaces how tags render (send internal links through your router's Link); highlight takes a rehype plugin such as rehype-highlight, installed separately.
 
 ```tsx
 <BlockEditor

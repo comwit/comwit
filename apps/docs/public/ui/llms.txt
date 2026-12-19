@@ -102,10 +102,10 @@ Read: https://library.comwit.io/ui/llms/forms.txt
 - select: Pick one option from a list, with type-ahead and a brand check mark.
 - form: react-hook-form fields with accessible messages. Built on React Hook Form.
 - data-table: Server pagination with skeleton rows and a quiet refetch badge. The height never jumps. Built on TanStack Table.
-- toolbar-editor: Markdown in and out, with a formatting toolbar, autosave and image uploads. Built on Tiptap.
+- toolbar-editor: Markdown in and out, with a formatting toolbar, callouts, toggles, autosave and image uploads. Built on Tiptap.
 - markdown-editor: The same editor without a toolbar: markdown shortcuts format as you type. Built on Tiptap.
-- block-editor: Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads. Built on Milkdown.
-- markdown-viewer: Renders saved markdown in the editors’ typography, with optional code highlighting. Built on react-markdown.
+- block-editor: Blocks with a / menu and drag handles: callouts, toggles, tables, resizable images, mentions, math and file uploads. Built on Milkdown.
+- markdown-viewer: Renders saved markdown in the editors’ typography: callouts, toggles, captions and optional code highlighting. Built on react-markdown.
 
 ### Basics
 The everyday parts, styled with the same tokens.

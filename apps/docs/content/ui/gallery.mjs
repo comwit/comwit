@@ -279,7 +279,8 @@ export const groups = [
         name: 'toolbar-editor',
         title: 'Toolbar editor',
         exhibit: 'wide',
-        summary: 'Markdown in and out, with a formatting toolbar, autosave and image uploads.',
+        summary:
+          'Markdown in and out, with a formatting toolbar, callouts, toggles, autosave and image uploads.',
       },
       {
         name: 'markdown-editor',
@@ -292,14 +293,14 @@ export const groups = [
         title: 'Block editor',
         exhibit: 'wide',
         summary:
-          'Blocks with a / menu and drag handles, plus tables, mentions, math and file uploads.',
+          'Blocks with a / menu and drag handles: callouts, toggles, tables, resizable images, mentions, math and file uploads.',
       },
       {
         name: 'markdown-viewer',
         title: 'Markdown viewer',
         exhibit: 'wide',
         summary:
-          'Renders saved markdown in the editors’ typography, with optional code highlighting.',
+          'Renders saved markdown in the editors’ typography: callouts, toggles, captions and optional code highlighting.',
       },
     ],
   },
