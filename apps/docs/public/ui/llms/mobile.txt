@@ -33,7 +33,7 @@ app-shell and app-screen together copy the whole shell (each entry below lists w
   Also copies: button, glass, interaction, ui-text, utils.
   npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
 
-- bottom-nav: Floating glass tab bar. Tap a tab, or slide a lens along the bar to choose one; the bar shrinks as you scroll.
+- bottom-nav: Floating glass tab bar. Tap a tab, or slide the marker along the bar to choose one; the bar shrinks as you scroll.
   Add: npx comwit-ui@latest add bottom-nav
   Import: import { BottomNav, BottomNavItem } from '@/components/ui/bottom-nav'
   Also copies: button, glass, interaction, ui-text, utils.

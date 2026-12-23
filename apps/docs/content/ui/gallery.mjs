@@ -65,7 +65,7 @@ export const groups = [
         title: 'Bottom nav',
         exhibit: 'phone',
         summary:
-          'Floating glass tab bar. Tap a tab, or slide a lens along the bar to choose one; the bar shrinks as you scroll.',
+          'Floating glass tab bar. Tap a tab, or slide the marker along the bar to choose one; the bar shrinks as you scroll.',
       },
       {
         name: 'page-transition',

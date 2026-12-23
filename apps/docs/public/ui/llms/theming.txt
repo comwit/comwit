@@ -75,6 +75,7 @@ Default values; `var(--x)` values are aliases. Colors show their dark value when
 - --glass-veil: #ffffff (dark: #1e1f22)
 - --glass-edge: rgba(255, 255, 255, 0.5) (dark: rgba(255, 255, 255, 0.16))
 - --glass-outline: rgba(16, 24, 40, 0.1) (dark: rgba(0, 0, 0, 0.3))
+- --glass-drop: rgb(118 120 130 / 0.16) (dark: rgb(150 152 162 / 0.22))
 - --glass-split-cool: rgba(110, 190, 255, 0.6) (dark: rgba(110, 190, 255, 0.4))
 - --glass-split-warm: rgba(255, 160, 120, 0.5) (dark: rgba(255, 160, 120, 0.34))
 - --glass-glow: rgba(255, 255, 255, 0.5) (dark: rgba(255, 255, 255, 0.26))

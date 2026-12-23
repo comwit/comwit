@@ -383,7 +383,7 @@
     "gallery6": "App bar",
     "gallery7": "Glass top bar. Hides while you scroll down, returns the moment you scroll up.",
     "gallery8": "Bottom nav",
-    "gallery9": "Floating glass tab bar. Tap a tab, or slide a lens along the bar to choose one; the bar shrinks as you scroll.",
+    "gallery9": "Floating glass tab bar. Tap a tab, or slide the marker along the bar to choose one; the bar shrinks as you scroll.",
     "gallery10": "Page transition",
     "gallery11": "Hero, zoom, drill or fade from the photo grid into the photo. Each page is its own boundary; your router or plain state drives it.",
     "gallery12": "Bottom sheet",
