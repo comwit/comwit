@@ -403,7 +403,10 @@ const track = simulateSystem(
   }
 )
 const run = animateTrack(marker, track, {
-  frame: ([x, stretch]) => ({ translate: `${x}px 0`, scale: `${1 + stretch} ${1 - stretch * 0.6}` }),
+  frame: ([x, stretch]) => ({
+    translate: `${x}px 0`,
+    scale: `${1 + stretch} ${1 - stretch * 0.6}`,
+  }),
 })
 ```
 
