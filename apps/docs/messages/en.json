@@ -720,6 +720,7 @@
     "gallery122": "Coming from Motion",
     "gallery123": "One at a time",
     "dynamic167": "Motion and transitions",
+    "dynamic168": "History",
     "polish126": "Toggle",
     "polish127": "Undo",
     "polish128": "Reorder",
@@ -939,6 +940,7 @@
     "example182": "MarkdownEditor onChange feeds MarkdownViewer, which renders the same markdown beside it.",
     "example183": "Every block in one document: headings, inline marks, quote, callout, toggle, lists, checklist, divider, table, code, an image with a caption (drag its edges to resize) and a file.",
     "example184": "autosave={false} saves only when save() is called. The save status still follows the unsaved input, so a Save button knows when it has work to do.",
-    "example185": "Markdown editor with a formatting toolbar, including callouts and toggles. Reads and writes markdown."
+    "example185": "Markdown editor with a formatting toolbar, including callouts and toggles. Reads and writes markdown.",
+    "example186": "Scroll up: onStartReached loads the previous page and the message you were reading stays where it is. isMessage keeps the day dividers out of the unread count, useChatListState feeds the status in the header, and onSend returns false to put a message over 200 characters back."
   }
 }

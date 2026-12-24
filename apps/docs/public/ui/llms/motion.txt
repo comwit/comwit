@@ -383,3 +383,28 @@ group.destroy()
 ```
 
 `animate(element, { physics, from, to, velocity, frame })` plays one motion on one element and returns `sample()`, which reads the current values and velocities so the next animation can continue from them. `shareLayout(element, id)` is what `useLayoutId` calls.
+
+### Values that move together
+
+`animate` gives every value the same physics and a fixed target. When values have springs of their own, or one's target depends on another, simulate the system and play the track. This is the marker of the bottom navigation: it slides on one spring, and its stretch follows the speed of the slide.
+
+```ts
+import { animateTrack, simulateSystem, spring } from '@comwit/ui/motion'
+
+const track = simulateSystem(
+  [
+    { physics: spring({ stiffness: 360, damping: 32 }), from: 0, to: 240 },
+    { physics: spring({ stiffness: 300, damping: 32 }), from: 0, to: 0 },
+  ],
+  {
+    couple: ([slide], targets) => {
+      targets[1] = Math.min(0.1, Math.abs(slide.velocity) / 6000)
+    },
+  }
+)
+const run = animateTrack(marker, track, {
+  frame: ([x, stretch]) => ({ translate: `${x}px 0`, scale: `${1 + stretch} ${1 - stretch * 0.6}` }),
+})
+```
+
+One track can be played on several elements, each with its own `frame`, and they stay in step. `run.sample()` gives the position and velocity of every value, to pass as `from` and `velocity` of the next system when a finger moves the target mid-flight. `BottomNav.Indicator` and `useGlassMotion` work this way: nothing runs per frame, so a tab's marker keeps moving while the route change it started holds the main thread.

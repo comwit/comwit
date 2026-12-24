@@ -444,3 +444,33 @@ group.destroy()
 ```
 
 `animate(element, { physics, from, to, velocity, frame })`는 요소 하나에 모션 하나를 재생하고 `sample()`을 돌려줍니다. `sample()`로 현재 값과 속도를 읽으면 다음 애니메이션이 거기서부터 이어 갑니다. `shareLayout(element, id)`는 `useLayoutId`가 호출하는 함수입니다.
+
+<a id="values-that-move-together"></a>
+
+### 함께 움직이는 값
+
+`animate`는 모든 값에 같은 물리와 고정된 목표를 줍니다. 값마다 스프링이 다르거나 한 값의 목표가 다른 값에 달려 있으면, 묶음을 시뮬레이션한 뒤 그 트랙을 재생합니다. 하단 내비게이션의 표시가 이렇게 움직입니다. 이동은 스프링 하나로 하고, 늘어나는 정도는 이동 속도를 따라갑니다.
+
+```ts
+import { animateTrack, simulateSystem, spring } from '@comwit/ui/motion'
+
+const track = simulateSystem(
+  [
+    { physics: spring({ stiffness: 360, damping: 32 }), from: 0, to: 240 },
+    { physics: spring({ stiffness: 300, damping: 32 }), from: 0, to: 0 },
+  ],
+  {
+    couple: ([slide], targets) => {
+      targets[1] = Math.min(0.1, Math.abs(slide.velocity) / 6000)
+    },
+  }
+)
+const run = animateTrack(marker, track, {
+  frame: ([x, stretch]) => ({
+    translate: `${x}px 0`,
+    scale: `${1 + stretch} ${1 - stretch * 0.6}`,
+  }),
+})
+```
+
+트랙 하나를 여러 요소에 각자의 `frame`으로 재생할 수 있고, 서로 어긋나지 않습니다. `run.sample()`은 모든 값의 위치와 속도를 돌려줍니다. 손가락이 도중에 목표를 옮기면 이 값을 다음 묶음의 `from`과 `velocity`로 넘깁니다. `BottomNav.Indicator`와 `useGlassMotion`이 이 방식으로 동작합니다. 프레임마다 실행되는 스크립트가 없어서, 탭을 누르며 시작된 화면 전환이 메인 스레드를 잡고 있어도 표시는 계속 움직입니다.
