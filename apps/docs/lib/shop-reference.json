@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "1d62b105283ca72d882a5311d72fec8ac1b47f3a3e371547dbf53fda6d1eaa82",
+    "src/server/db/schema.ts": "877c8095acbef5491562a287b5f31f0db19685360e9e2880bb3322a9fabbb6ff",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -874,6 +874,12 @@
           "name": "slug",
           "type": "text",
           "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "nullable": true,
           "primaryKey": false
         },
         {
@@ -1884,6 +1890,12 @@
         },
         {
           "name": "images",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "detail",
           "type": "text",
           "nullable": false,
           "primaryKey": false
@@ -2953,5 +2965,5 @@
       "sha256": "91482c1e23a38ddd90b8114003785b1f6a5881ac364c75375420aff9d0b04191"
     }
   ],
-  "sourceCommit": "468ea2e9b4a0db57b9ca721396de0f19f7797eba"
+  "sourceCommit": "9597b9e5d509147c3787cc8780d08667ef8ecd95"
 }

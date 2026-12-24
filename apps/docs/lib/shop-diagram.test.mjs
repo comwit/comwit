@@ -126,7 +126,7 @@ test('every column fits its node, including non-key and nullable columns', () =>
   const positions = initialPositions(tables)
   assert.equal(
     tables.reduce((n, t) => n + t.columns.length, 0),
-    262
+    264
   )
   for (const table of tables)
     for (const column of table.columns) {

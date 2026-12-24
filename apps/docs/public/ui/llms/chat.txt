@@ -6,7 +6,7 @@ Read this when building a conversation screen: messaging between people, or an A
 
 - chat: Send a message to see it settle into a bubble. Switch to Assistant to watch the question rise and the answer stream below it.
   Add: npx comwit-ui@latest add chat
-  Import: import { Chat, ChatHeader, ChatTitle, ChatDescription, ChatHeaderActions, ChatMessages, ChatScrollToBottom, ChatMessage, ChatBubble, ChatMessageMeta, ChatTyping, ChatDivider, ChatComposer, ChatComposerInput, ChatComposerActions, ChatComposerSubmit } from '@/components/ui/chat'
+  Import: import { Chat, ChatHeader, ChatTitle, ChatDescription, ChatHeaderActions, ChatMessages, ChatScrollToBottom, ChatMessage, ChatBubble, ChatMessageMeta, ChatTyping, ChatDivider, ChatComposer, ChatComposerInput, ChatComposerActions, ChatComposerSubmit, useChatListState } from '@/components/ui/chat'
   Also copies: button, glass, interaction, textarea, ui-text, utils.
   npm: @comwit/ui, class-variance-authority, clsx, tailwind-merge.
   Built on React Virtuoso.
@@ -83,8 +83,27 @@ const REPLIES = [
   'Sunrise peak first, then the harbor?',
   'Sounds good to me.',
 ]
+const HISTORY_PAGE = 20
+const HISTORY_DAYS = ['Monday', 'Tuesday', 'Wednesday']
+// Three days of 30 messages. A divider is a row of its own and keeps one id per day.
+const historyRows = (from: number): Note[] =>
+  Array.from({ length: 90 - from }, (_, i) => from + i).flatMap((n) => {
+    const day = Math.floor(n / 30)
+    const note: Note = {
+      id: n,
+      from: n % 3 === 0 ? 'me' : 'ava',
+      text: 'Message ' + (n + 1) + (n % 4 === 0 ? '. ' + REPLIES[n % REPLIES.length] : ''),
+    }
+    return n === from || n % 30 === 0
+      ? [{ id: -1 - day, from: 'system', text: HISTORY_DAYS[day] }, note]
+      : [note]
+  })
+function ReadStatus() {
+  const { atBottom, unread } = useChatListState()
+  return <ChatDescription>{atBottom ? 'All read' : unread + ' unread'}</ChatDescription>
+}
 const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-import { Chat, ChatHeader, ChatTitle, ChatDescription, ChatHeaderActions, ChatMessages, ChatMessage, ChatBubble, ChatMessageMeta, ChatTyping, ChatDivider, ChatComposer, ChatComposerInput, ChatComposerActions, ChatComposerSubmit } from '@/components/ui/chat'
+import { Chat, ChatHeader, ChatTitle, ChatDescription, ChatHeaderActions, ChatMessages, ChatMessage, ChatBubble, ChatMessageMeta, ChatTyping, ChatDivider, ChatComposer, ChatComposerInput, ChatComposerActions, ChatComposerSubmit, useChatListState } from '@/components/ui/chat'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 
