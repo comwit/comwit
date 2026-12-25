@@ -9,9 +9,9 @@ description: 실제 Drizzle 테이블과 외래키를 살펴봅니다.
 
 # 데이터 구조
 
-`src/server/db/schema.ts`와 app/admin 인증 스키마에서 생성한 **테이블 27개·컬럼 264개·외래키 23개**입니다. 각 테이블에 전체 컬럼과 SQL 타입, NULL 허용 여부, 키를 표시합니다. `NN`은 NOT NULL입니다.
+`src/server/db/schema.ts`와 app/admin 인증 스키마에서 생성한 **테이블 34개·컬럼 351개·외래키 30개**입니다. 각 테이블에 전체 컬럼과 SQL 타입, NULL 허용 여부, 키를 표시합니다. `NN`은 NOT NULL입니다.
 
-홈 배너와 진열 순서는 관리자가 저장한 `storefront_content` 문서에서 읽습니다.
+맨 위 띠 안내, 홈 배너, 홈 구역의 순서는 관리자가 저장한 `storefront_content` 문서에서 읽습니다. 이벤트, 쿠폰, 매거진, 리뷰, 공지, 자주 묻는 것은 각자의 테이블에 있습니다. `orders.subtotal`은 쿠폰 할인을 뺀 상품 금액이고, 할인 전 금액은 `subtotal + discount`입니다.
 
 <ShopSchema />
 

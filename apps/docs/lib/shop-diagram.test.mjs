@@ -57,7 +57,7 @@ test('diagram edges come only from actual foreign keys', () => {
 
 function verifyRoutes(positions) {
   const routes = routeEdges(tables, positions)
-  assert.equal(routes.length, 23)
+  assert.equal(routes.length, 30)
   for (const route of routes) {
     assert.match(route.d, /^M /)
     assert.doesNotMatch(route.d, /[CQ]/)
@@ -126,7 +126,7 @@ test('every column fits its node, including non-key and nullable columns', () =>
   const positions = initialPositions(tables)
   assert.equal(
     tables.reduce((n, t) => n + t.columns.length, 0),
-    264
+    351
   )
   for (const table of tables)
     for (const column of table.columns) {

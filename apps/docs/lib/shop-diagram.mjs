@@ -9,16 +9,19 @@ export function columnY(table, column, position) {
   return position.y + 57 + index * 24
 }
 
-// Keep the two shared hubs (SKU and order) beside their dependants. Authentication
-// follows the customer, then the separate admin and unconnected support tables.
+// Keep the two shared hubs (SKU and order) beside their dependants. Reviews and coupons
+// sit under the order rows they point to. Authentication follows the customer, then the
+// separate admin and unconnected support and content tables.
 const rows = [
   ['categories', 'products', 'skus', 'cart_items'],
   ['inventory_movements', 'shipments', 'inventory_reservations', 'app_auth__account'],
   ['notifications', 'orders', 'payments', 'app_auth__user'],
   ['order_items', 'refund_items', 'refunds', 'carts'],
+  ['reviews', 'coupon_claims', 'coupons', 'events'],
   ['app_auth__session', 'admin_auth__session', 'admin_auth__user', 'admin_auth__account'],
   ['webhook_events', 'audit_logs', 'app_auth__verification', 'admin_auth__verification'],
   ['media_assets', 'commerce_revision'],
+  ['articles', 'notices', 'faqs'],
 ]
 export function initialPositions(tables, layout = rows) {
   const byName = new Map(tables.map((t) => [t.name, t]))

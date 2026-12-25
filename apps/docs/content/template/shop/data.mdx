@@ -9,9 +9,9 @@ description: Explore the actual Drizzle tables and foreign keys.
 
 # Data structure
 
-Generated from `src/server/db/schema.ts` and the app/admin auth schemas. The diagram shows **27 tables, 264 columns and 23 foreign keys**. Each table lists every column with its SQL type, nullability and keys. `NN` means NOT NULL.
+Generated from `src/server/db/schema.ts` and the app/admin auth schemas. The diagram shows **34 tables, 351 columns and 30 foreign keys**. Each table lists every column with its SQL type, nullability and keys. `NN` means NOT NULL.
 
-The storefront reads its banners and collection order from the administrator’s `storefront_content` document.
+The storefront reads its top announcement line, banners and the order of home sections from the administrator’s `storefront_content` document. Events, coupons, magazine articles, reviews, notices and FAQs have their own tables. `orders.subtotal` is the product amount after the coupon discount; the amount before it is `subtotal + discount`.
 
 <ShopSchema />
 

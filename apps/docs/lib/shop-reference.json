@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "877c8095acbef5491562a287b5f31f0db19685360e9e2880bb3322a9fabbb6ff",
+    "src/server/db/schema.ts": "e9da8ed1700806f4f57c4285b3d89219bdfd988946105719f6fd800bf01e9e2a",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -642,6 +642,96 @@
       ]
     },
     {
+      "name": "articles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "published_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "articles_slug_uq",
+          "unique": true,
+          "columns": [
+            "slug"
+          ]
+        },
+        {
+          "name": "articles_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "status",
+            "published_at"
+          ]
+        }
+      ]
+    },
+    {
       "name": "audit_logs",
       "columns": [
         {
@@ -938,6 +1028,439 @@
       ],
       "foreignKeys": [],
       "indexes": []
+    },
+    {
+      "name": "coupon_claims",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "coupon_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "customer_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "order_id",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "discount",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "used_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "coupon_claims_coupon_id_coupons_id_fk",
+          "columns": [
+            "coupon_id"
+          ],
+          "targetTable": "coupons",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "coupon_claims_customer_id_app_auth__user_id_fk",
+          "columns": [
+            "customer_id"
+          ],
+          "targetTable": "app_auth__user",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "coupon_claims_order_id_orders_id_fk",
+          "columns": [
+            "order_id"
+          ],
+          "targetTable": "orders",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "coupon_claims_order_uq",
+          "unique": true,
+          "columns": [
+            "order_id"
+          ]
+        },
+        {
+          "name": "coupon_claims_customer_idx",
+          "unique": false,
+          "columns": [
+            "customer_id",
+            "deleted_at",
+            "created_at"
+          ]
+        },
+        {
+          "name": "coupon_claims_coupon_idx",
+          "unique": false,
+          "columns": [
+            "coupon_id",
+            "customer_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "coupons",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "value",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "min_amount",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "max_discount",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "product_ids",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "starts_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "ends_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "issue_limit",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "issued_count",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "per_customer_limit",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "active",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "coupons_code_uq",
+          "unique": true,
+          "columns": [
+            "code"
+          ]
+        },
+        {
+          "name": "coupons_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "active",
+            "created_at"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "mobile_image",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "coupon_id",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "starts_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "ends_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "events_coupon_id_coupons_id_fk",
+          "columns": [
+            "coupon_id"
+          ],
+          "targetTable": "coupons",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "events_slug_uq",
+          "unique": true,
+          "columns": [
+            "slug"
+          ]
+        },
+        {
+          "name": "events_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "status",
+            "starts_at"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "faqs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "question",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "answer",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "faqs_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "status",
+            "position"
+          ]
+        }
+      ]
     },
     {
       "name": "inventory_movements",
@@ -1242,6 +1765,78 @@
       ]
     },
     {
+      "name": "notices",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "pinned",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "published_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "notices_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "status",
+            "pinned",
+            "published_at"
+          ]
+        }
+      ]
+    },
+    {
       "name": "notifications",
       "columns": [
         {
@@ -1458,6 +2053,12 @@
           "primaryKey": false
         },
         {
+          "name": "discount",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
           "name": "refunded_quantity",
           "type": "integer",
           "nullable": false,
@@ -1570,6 +2171,18 @@
           "name": "subtotal",
           "type": "integer",
           "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "discount",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "coupon_claim_id",
+          "type": "text",
+          "nullable": true,
           "primaryKey": false
         },
         {
@@ -2215,6 +2828,170 @@
       ]
     },
     {
+      "name": "reviews",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "product_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "order_item_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "customer_id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "images",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "attributes",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "featured",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "admin_reply",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "admin_replied_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "reviews_product_id_products_id_fk",
+          "columns": [
+            "product_id"
+          ],
+          "targetTable": "products",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "reviews_order_item_id_order_items_id_fk",
+          "columns": [
+            "order_item_id"
+          ],
+          "targetTable": "order_items",
+          "targetColumns": [
+            "id"
+          ]
+        },
+        {
+          "name": "reviews_customer_id_app_auth__user_id_fk",
+          "columns": [
+            "customer_id"
+          ],
+          "targetTable": "app_auth__user",
+          "targetColumns": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "reviews_order_item_uq",
+          "unique": true,
+          "columns": [
+            "order_item_id"
+          ]
+        },
+        {
+          "name": "reviews_product_idx",
+          "unique": false,
+          "columns": [
+            "product_id",
+            "deleted_at",
+            "status",
+            "created_at"
+          ]
+        },
+        {
+          "name": "reviews_list_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "status",
+            "created_at"
+          ]
+        },
+        {
+          "name": "reviews_featured_idx",
+          "unique": false,
+          "columns": [
+            "featured",
+            "status",
+            "created_at"
+          ]
+        }
+      ]
+    },
+    {
       "name": "shipments",
       "columns": [
         {
@@ -2571,6 +3348,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(detail)/account/coupons/page.tsx",
+      "path": "/account/coupons",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(detail)/account/orders/page.tsx",
       "path": "/account/orders",
       "intercepted": false
@@ -2591,8 +3373,23 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(admin)/admin/(dashboard)/articles/page.tsx",
+      "path": "/admin/articles",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(admin)/admin/(dashboard)/coupons/page.tsx",
+      "path": "/admin/coupons",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(admin)/admin/(dashboard)/customers/page.tsx",
       "path": "/admin/customers",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(admin)/admin/(dashboard)/events/page.tsx",
+      "path": "/admin/events",
       "intercepted": false
     },
     {
@@ -2603,6 +3400,11 @@
     {
       "file": "src/app/(admin)/admin/login/page.tsx",
       "path": "/admin/login",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(admin)/admin/(dashboard)/notices/page.tsx",
+      "path": "/admin/notices",
       "intercepted": false
     },
     {
@@ -2626,8 +3428,18 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(admin)/admin/(dashboard)/reviews/page.tsx",
+      "path": "/admin/reviews",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(admin)/admin/(dashboard)/settings/page.tsx",
       "path": "/admin/settings",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(admin)/admin/(dashboard)/storefront/page.tsx",
+      "path": "/admin/storefront",
       "intercepted": false
     },
     {
@@ -2646,8 +3458,43 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/events/page.tsx",
+      "path": "/events",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/events/[slug]/page.tsx",
+      "path": "/events/[slug]",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/faq/page.tsx",
+      "path": "/faq",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/magazine/page.tsx",
+      "path": "/magazine",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/magazine/[slug]/page.tsx",
+      "path": "/magazine/[slug]",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/notices/page.tsx",
+      "path": "/notices",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/notices/[id]/page.tsx",
+      "path": "/notices/[id]",
       "intercepted": false
     },
     {
@@ -2965,5 +3812,5 @@
       "sha256": "91482c1e23a38ddd90b8114003785b1f6a5881ac364c75375420aff9d0b04191"
     }
   ],
-  "sourceCommit": "9597b9e5d509147c3787cc8780d08667ef8ecd95"
+  "sourceCommit": "3ced123c2365d96427fe705a91fe1c6db01928dd"
 }
