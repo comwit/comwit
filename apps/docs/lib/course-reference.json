@@ -4,7 +4,7 @@
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83",
     "src/server/db/tables/catalog-schema.ts": "c51f2be2b4d74c760242d4e3545388541b0d9eb8092bdbb98f2bd3e0ba9af96f",
-    "src/server/db/tables/commerce-schema.ts": "1b4695f2f2a3dd59c0c799611ff7633cc936e2a5da533aef6cd35a96905983b0",
+    "src/server/db/tables/commerce-schema.ts": "89df7339f3ef765900ba02039856a0a9e491b40e3138d8857f46772fcb1b9a17",
     "src/server/db/tables/community-schema.ts": "394f0733c89764fbfae910f42d10df3b167080d23ef1ffe9650115c159904fd8",
     "src/server/db/tables/content-schema.ts": "66b5b40aa38d416b661c9bbc0fc98615eab7987a8e140ba39e71c9a814925ff3",
     "src/server/db/tables/coupons-schema.ts": "71ab91877108c69b9c5025000ef844a0320f4a92b4b2e0cb20dadcbc4ffe1c00",
@@ -4193,5 +4193,5 @@
       "sha256": "740a32709079b08c51a8225d068f73d600d0a6c6d11c948d468f26eb7d33771e"
     }
   ],
-  "sourceCommit": "1933d58d5b5f78607c0321ad3316c0602cdf284c"
+  "sourceCommit": "08dde0c888b2ce2082ba91b164852c2ffc9379c4"
 }
