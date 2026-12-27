@@ -3961,37 +3961,37 @@
   ],
   "routes": [
     {
-      "file": "src/app/(app)/page.tsx",
+      "file": "src/app/(app)/(top-level)/page.tsx",
       "path": "/",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/page.tsx",
+      "file": "src/app/(app)/(top-level)/account/page.tsx",
       "path": "/account",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/certificates/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/account/certificates/[id]/page.tsx",
       "path": "/account/certificates/[id]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/courses/page.tsx",
+      "file": "src/app/(app)/(top-level)/account/courses/page.tsx",
       "path": "/account/courses",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/orders/page.tsx",
+      "file": "src/app/(app)/(detail)/account/orders/page.tsx",
       "path": "/account/orders",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/orders/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/account/orders/[id]/page.tsx",
       "path": "/account/orders/[id]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/account/products/page.tsx",
+      "file": "src/app/(app)/(detail)/account/products/page.tsx",
       "path": "/account/products",
       "intercepted": false
     },
@@ -4086,47 +4086,47 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/checkout/[type]/[id]/page.tsx",
+      "file": "src/app/(app)/(entry)/checkout/[type]/[id]/page.tsx",
       "path": "/checkout/[type]/[id]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/checkout/result/page.tsx",
+      "file": "src/app/(app)/(entry)/checkout/result/page.tsx",
       "path": "/checkout/result",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/courses/page.tsx",
+      "file": "src/app/(app)/(top-level)/courses/page.tsx",
       "path": "/courses",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/courses/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/courses/[id]/page.tsx",
       "path": "/courses/[id]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/learn/[courseId]/page.tsx",
+      "file": "src/app/(app)/(detail)/learn/[courseId]/page.tsx",
       "path": "/learn/[courseId]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/learn/[courseId]/[lessonId]/page.tsx",
+      "file": "src/app/(app)/(detail)/learn/[courseId]/[lessonId]/page.tsx",
       "path": "/learn/[courseId]/[lessonId]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/login/page.tsx",
+      "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/notices/page.tsx",
+      "file": "src/app/(app)/(detail)/notices/page.tsx",
       "path": "/notices",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/notices/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/notices/[id]/page.tsx",
       "path": "/notices/[id]",
       "intercepted": false
     },
@@ -4136,17 +4136,17 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/products/page.tsx",
+      "file": "src/app/(app)/(top-level)/products/page.tsx",
       "path": "/products",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/products/[id]/page.tsx",
+      "file": "src/app/(app)/(detail)/products/[id]/page.tsx",
       "path": "/products/[id]",
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/signup/page.tsx",
+      "file": "src/app/(app)/(entry)/signup/page.tsx",
       "path": "/signup",
       "intercepted": false
     }
@@ -4193,5 +4193,5 @@
       "sha256": "740a32709079b08c51a8225d068f73d600d0a6c6d11c948d468f26eb7d33771e"
     }
   ],
-  "sourceCommit": "08dde0c888b2ce2082ba91b164852c2ffc9379c4"
+  "sourceCommit": "b13c124bc501ef89d10f94466e1d8edcf2868779"
 }
